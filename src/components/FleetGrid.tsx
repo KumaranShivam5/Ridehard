@@ -128,7 +128,14 @@ export default function FleetGrid({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredByCategory.map((bike) => (
+            {filteredByCategory.map((bike) => {
+              const fallbackImg = getVehicleFallbackImage(bike.modelName, bike.name);
+              const imgSrc =
+                bike.imageUrl && !bike.imageUrl.includes('unsplash.com')
+                  ? bike.imageUrl
+                  : fallbackImg;
+
+              return (
               <article
                 key={bike.id}
                 className="bg-[#1C1E20] border border-stone-800 flex flex-col justify-between hover:border-stone-600 transition-colors group"
@@ -136,9 +143,14 @@ export default function FleetGrid({
                 {/* Clean Uncluttered Photo */}
                 <div className="relative aspect-[4/3] border-b border-stone-800 bg-stone-950 overflow-hidden">
                   <img
-                    src={bike.imageUrl || getVehicleFallbackImage(bike.modelName, bike.name)}
+                    src={imgSrc}
                     alt={`${bike.name} (${bike.modelName}) motorcycle for rent in Guwahati`}
                     loading="lazy"
+                    onError={(e) => {
+                      if (e.currentTarget.src !== fallbackImg) {
+                        e.currentTarget.src = fallbackImg;
+                      }
+                    }}
                     className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                     referrerPolicy="no-referrer"
                   />
@@ -207,7 +219,8 @@ export default function FleetGrid({
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -239,15 +252,31 @@ export default function FleetGrid({
             <div className="p-6 overflow-y-auto max-h-[75vh] space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 <div className="border border-stone-300 bg-stone-900 aspect-[4/3] overflow-hidden">
-                  <img
-                    src={
-                      selectedDetailBike.imageUrl ||
-                      getVehicleFallbackImage(selectedDetailBike.modelName, selectedDetailBike.name)
-                    }
-                    alt={`${selectedDetailBike.name} (${selectedDetailBike.modelName})`}
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
+                  {(() => {
+                    const detailFallback = getVehicleFallbackImage(
+                      selectedDetailBike.modelName,
+                      selectedDetailBike.name
+                    );
+                    const detailSrc =
+                      selectedDetailBike.imageUrl &&
+                      !selectedDetailBike.imageUrl.includes('unsplash.com')
+                        ? selectedDetailBike.imageUrl
+                        : detailFallback;
+
+                    return (
+                      <img
+                        src={detailSrc}
+                        alt={`${selectedDetailBike.name} (${selectedDetailBike.modelName})`}
+                        onError={(e) => {
+                          if (e.currentTarget.src !== detailFallback) {
+                            e.currentTarget.src = detailFallback;
+                          }
+                        }}
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    );
+                  })()}
                 </div>
 
                 <div>

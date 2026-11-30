@@ -1,6 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, AlertCircle } from 'lucide-react';
+import { Calendar, AlertCircle, X } from 'lucide-react';
 import { auth, triggerGoogleLogin, isFirebaseReal } from './lib/firebase.ts';
+import {
+  fetchAllData,
+  createBooking,
+  createVehicle,
+  patchVehicle,
+  createJournal,
+  confirmBookingAndLockDates,
+  createRiderLog,
+  generateOrDraftItinerary,
+  createItinerary,
+  resetDemoFleet,
+} from './lib/firestoreApi.ts';
 import { Vehicle, Booking, JournalEntry, RiderLog, Itinerary } from './types.ts';
 import { HERO_IMAGE } from './constants.ts';
 
@@ -28,6 +40,7 @@ export default function App() {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [selectedItinerary, setSelectedItinerary] = useState<Itinerary | null>(null);
   const [isVerifyOpen, setIsVerifyOpen] = useState<boolean>(false);
+  const [authNotice, setAuthNotice] = useState<string>('');
 
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
@@ -68,21 +81,14 @@ export default function App() {
 
   const reloadData = async () => {
     try {
-      const [vRes, bRes, rRes, lRes, iRes] = await Promise.all([
-        fetch('/api/vehicles').then((r) => r.json()),
-        fetch('/api/bookings').then((r) => r.json()),
-        fetch('/api/journals').then((r) => r.json()),
-        fetch('/api/rider_logs').then((r) => r.json()),
-        fetch('/api/itineraries').then((r) => r.json()),
-      ]);
-
-      setVehicles(vRes);
-      setBookings(bRes);
-      setReports(rRes);
-      setLogs(lRes);
-      setItineraries(iRes);
+      const data = await fetchAllData();
+      setVehicles(data.vehicles);
+      setBookings(data.bookings);
+      setReports(data.reports);
+      setLogs(data.logs);
+      setItineraries(data.itineraries);
     } catch (err) {
-      console.error('[RideHard App] Failure fetching backend manifests:', err);
+      console.error('[RideHard App] Failure loading Firestore data:', err);
     }
   };
 
@@ -128,6 +134,7 @@ export default function App() {
   }, [activeView, selectedVehicle, selectedItinerary]);
 
   const handleLogin = async () => {
+    setAuthNotice('');
     try {
       const user = await triggerGoogleLogin();
       if (user) {
@@ -136,8 +143,15 @@ export default function App() {
           setView('admin');
         }
       }
-    } catch (err) {
-      console.error('Sign in failed:', err);
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        setAuthNotice(
+          `Add "${window.location.hostname}" to Firebase Console > Authentication > Settings > Authorized domains to enable Google Sign-In on this host.`
+        );
+      } else {
+        setAuthNotice('Google Sign-In was cancelled or blocked by your browser.');
+      }
     }
   };
 
@@ -150,153 +164,63 @@ export default function App() {
   };
 
   const handleBookingSubmit = async (bookingData: Partial<Booking>): Promise<Booking | null> => {
-    try {
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookingData),
-      });
-      if (res.ok) {
-        const newBooking = await res.json();
-        reloadData();
-        return newBooking;
-      }
-      return null;
-    } catch (err) {
-      console.error(err);
-      return null;
+    const newBooking = await createBooking(bookingData);
+    if (newBooking) {
+      await reloadData();
     }
+    return newBooking;
   };
 
   const handleAddVehicle = async (bikeData: Partial<Vehicle>): Promise<Vehicle | null> => {
-    try {
-      const res = await fetch('/api/vehicles', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bikeData),
-      });
-      if (res.ok) {
-        const added = await res.json();
-        reloadData();
-        return added;
-      }
-      return null;
-    } catch (err) {
-      console.error(err);
-      return null;
+    const added = await createVehicle(bikeData);
+    if (added) {
+      await reloadData();
     }
+    return added;
   };
 
   const handleUpdateVehicle = async (id: string, updates: Partial<Vehicle>): Promise<Vehicle | null> => {
-    try {
-      const res = await fetch(`/api/vehicles/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates),
-      });
-      if (res.ok) {
-        const updated = await res.json();
-        reloadData();
-        return updated;
-      }
-      return null;
-    } catch (err) {
-      console.error(err);
-      return null;
+    const updated = await patchVehicle(id, updates);
+    if (updated) {
+      await reloadData();
     }
+    return updated;
   };
 
   const handleAddReport = async (reportData: Partial<JournalEntry>): Promise<JournalEntry | null> => {
-    try {
-      const res = await fetch('/api/journals', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reportData),
-      });
-      if (res.ok) {
-        const added = await res.json();
-        reloadData();
-        return added;
-      }
-      return null;
-    } catch (err) {
-      console.error(err);
-      return null;
+    const added = await createJournal(reportData);
+    if (added) {
+      await reloadData();
     }
+    return added;
   };
 
   const handleConfirmBooking = async (bookingId: string): Promise<any> => {
-    try {
-      const res = await fetch('/api/admin/confirm-booking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bookingId }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        reloadData();
-        return data;
-      }
-      return null;
-    } catch (err) {
-      console.error(err);
-      return null;
+    const data = await confirmBookingAndLockDates(bookingId);
+    if (data) {
+      await reloadData();
     }
+    return data;
   };
 
   const handleAddRiderLog = async (logData: Partial<RiderLog>): Promise<RiderLog | null> => {
-    try {
-      const res = await fetch('/api/rider_logs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(logData),
-      });
-      if (res.ok) {
-        const added = await res.json();
-        reloadData();
-        return added;
-      }
-      return null;
-    } catch (err) {
-      console.error(err);
-      return null;
+    const added = await createRiderLog(logData);
+    if (added) {
+      await reloadData();
     }
+    return added;
   };
 
   const handleGenerateItinerary = async (destination: string, days: number): Promise<any> => {
-    try {
-      const res = await fetch('/api/gemini/generate-itinerary', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ destination, days }),
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-      return null;
-    } catch (err) {
-      console.error(err);
-      return null;
-    }
+    return await generateOrDraftItinerary(destination, days);
   };
 
   const handleSaveItinerary = async (itinData: Partial<Itinerary>): Promise<Itinerary | null> => {
-    try {
-      const res = await fetch('/api/itineraries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(itinData),
-      });
-      if (res.ok) {
-        const added = await res.json();
-        reloadData();
-        return added;
-      }
-      return null;
-    } catch (err) {
-      console.error(err);
-      return null;
+    const added = await createItinerary(itinData);
+    if (added) {
+      await reloadData();
     }
+    return added;
   };
 
   const calculateDays = (start: string, end: string) => {
@@ -328,20 +252,11 @@ export default function App() {
   };
 
   const handlePopulateDemo = async (): Promise<boolean> => {
-    try {
-      const res = await fetch('/api/admin/populate-demo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (res.ok) {
-        await reloadData();
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.error(err);
-      return false;
+    const ok = await resetDemoFleet();
+    if (ok) {
+      await reloadData();
     }
+    return ok;
   };
 
   return (
@@ -357,6 +272,26 @@ export default function App() {
         setView={setView}
         onVerifyBooking={() => setIsVerifyOpen(true)}
       />
+
+      {authNotice && (
+        <div
+          role="alert"
+          className="bg-amber-950 text-amber-100 border-b border-amber-800 px-4 sm:px-6 lg:px-8 py-3 text-xs flex items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-2 max-w-7xl mx-auto w-full">
+            <AlertCircle size={15} className="text-amber-300 shrink-0" />
+            <span className="flex-grow">{authNotice}</span>
+            <button
+              type="button"
+              onClick={() => setAuthNotice('')}
+              aria-label="Dismiss authentication notice"
+              className="text-amber-200 hover:text-white p-1 transition-colors cursor-pointer shrink-0"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {activeView === 'admin' ? (
         <AdminPanel

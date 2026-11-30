@@ -60,9 +60,18 @@ export default function ItinerariesList({ itineraries, onSelectItinerary }: Itin
             >
               <div className="aspect-[16/10] w-full relative overflow-hidden bg-stone-900 border-b border-stone-800">
                 <img
-                  src={itin.mapImageUrl}
+                  src={
+                    itin.mapImageUrl && !itin.mapImageUrl.includes('unsplash.com')
+                      ? itin.mapImageUrl
+                      : SELA_PASS_IMAGE
+                  }
                   alt={`${itin.title} overland route terrain`}
                   loading="lazy"
+                  onError={(e) => {
+                    if (e.currentTarget.src !== SELA_PASS_IMAGE) {
+                      e.currentTarget.src = SELA_PASS_IMAGE;
+                    }
+                  }}
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                   referrerPolicy="no-referrer"
                 />

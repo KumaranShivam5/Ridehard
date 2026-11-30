@@ -1,6 +1,7 @@
 import React from 'react';
 import { Itinerary } from '../types.ts';
 import { X } from 'lucide-react';
+import { SELA_PASS_IMAGE } from '../constants.ts';
 
 interface ItineraryViewProps {
   itinerary: Itinerary;
@@ -34,8 +35,17 @@ export default function ItineraryView({ itinerary, onClose, onBookNow }: Itinera
         {/* Hero Cover */}
         <div className="w-full h-64 md:h-80 relative bg-stone-900 border-b border-stone-300">
           <img
-            src={itinerary.mapImageUrl}
+            src={
+              itinerary.mapImageUrl && !itinerary.mapImageUrl.includes('unsplash.com')
+                ? itinerary.mapImageUrl
+                : SELA_PASS_IMAGE
+            }
             alt={`${itinerary.title} route landscape`}
+            onError={(e) => {
+              if (e.currentTarget.src !== SELA_PASS_IMAGE) {
+                e.currentTarget.src = SELA_PASS_IMAGE;
+              }
+            }}
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
           />
