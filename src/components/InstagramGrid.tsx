@@ -1,5 +1,5 @@
-import React from 'react';
-import { Instagram, Heart, MessageCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { Instagram, Heart, MessageCircle, X } from 'lucide-react';
 
 import insta1 from '../assets/images/insta_tour_1_1781791533123.jpg';
 import insta2 from '../assets/images/insta_tour_2_1781791548928.jpg';
@@ -14,6 +14,7 @@ interface InstagramPost {
   likes: string;
   comments: string;
   caption: string;
+  location: string;
 }
 
 const INSTAGRAM_POSTS: InstagramPost[] = [
@@ -22,109 +23,166 @@ const INSTAGRAM_POSTS: InstagramPost[] = [
     imageUrl: insta1,
     likes: '1,420',
     comments: '88',
-    caption: 'Cutting through the shallow river stream approaches on the Himalayan 450. #RideHard #ArunachalPradesh'
+    location: 'Arunachal Pradesh',
+    caption: 'Helmet down at the gorge overlook after an early mist climb on the Himalayan 450.',
   },
   {
     id: 'ig-2',
     imageUrl: insta2,
     likes: '958',
     comments: '42',
-    caption: 'Resting the Scram 411 against the misty high-altitude mountain slopes. Gravel lines for days. #NortheastMotorsport'
+    location: 'Kameng Valley',
+    caption: 'Shallow boulder river crossing en route to Tawang with the monsoon runoff group.',
   },
   {
     id: 'ig-3',
     imageUrl: insta3,
     likes: '1,204',
     comments: '67',
-    caption: 'The golden hour intercept. Interceptor 650 parked beside the pine woods of Bomdila. #REInterceptor'
+    location: 'Meghalaya',
+    caption: 'Suspended bridge stop above the East Khasi gorges after morning rain.',
   },
   {
     id: 'ig-4',
     imageUrl: insta4,
     likes: '1,830',
     comments: '112',
-    caption: 'Ascending the steep switchbacks with heavy cloud cover. Sela Pass road is ready! #RideHardNE'
+    location: 'Tawang High Camp',
+    caption: 'Clear mountain sky over camp before the final push across Sela Pass.',
   },
   {
     id: 'ig-5',
     imageUrl: insta5,
     likes: '745',
     comments: '29',
-    caption: 'Mapping out the forest tracks near Ziro valley. Adventure is a state of mind! #MotorcycleDiary'
+    location: 'Sela Switchbacks',
+    caption: 'High-altitude hairpins opening up toward the snowline above 13,000 ft.',
   },
   {
     id: 'ig-6',
     imageUrl: insta6,
     likes: '1,560',
     comments: '93',
-    caption: 'Drenched in river spray and mud. The true test of high-clearance engineering! #RoyalEnfieldHimalayan'
-  }
+    location: 'Ziro Forest Track',
+    caption: 'Wet slate and dual-sport knobby tires holding steady through the pine ridge.',
+  },
 ];
 
 export default function InstagramGrid() {
+  const [activePost, setActivePost] = useState<InstagramPost | null>(null);
+
   return (
-    <section className="w-full bg-[#E2DFD9] text-rock py-24 px-4 md:px-8 border-b-2 border-rock" id="instagram-gallery">
+    <section
+      className="w-full bg-white text-[#141516] py-20 px-4 sm:px-6 lg:px-8 border-b border-stone-300"
+      id="instagram-gallery"
+    >
       <div className="max-w-7xl mx-auto">
-        
-        {/* Title / Header */}
-        <div className="mb-14 border-b-2 border-rock pb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+        {/* Header */}
+        <div className="mb-12 border-b border-stone-300 pb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
           <div>
-            <span className="text-xs font-mono font-black tracking-widest text-[#1B3C1F] uppercase">
-              // FOLLOW OUR ADVENTURES ON INSTAGRAM
-            </span>
-            <h2 className="text-3xl sm:text-4xl md:text-6xl font-black font-display tracking-tighter text-rock uppercase mt-2">
-              @RIDEHARD_IN
+            <p className="text-xs font-semibold tracking-wider text-oxide uppercase mb-2">
+              Field Dispatches
+            </p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight text-stone-900 uppercase">
+              @ridehard_in
             </h2>
           </div>
-          <div className="flex items-center gap-2.5 font-mono text-xs text-rock bg-white p-3 border border-rock/20">
-            <Instagram size={18} className="text-[#1B3C1F]" />
-            <span>Tag <strong>#RideHardNE</strong> in your stories to get featured.</span>
+          <div className="flex items-center gap-2 text-xs text-stone-700">
+            <Instagram size={16} className="text-oxide shrink-0" />
+            <span>
+              Tag <strong className="font-semibold text-stone-900">#RideHardNE</strong> on your expedition photos to be featured.
+            </span>
           </div>
         </div>
 
-        {/* Instagram Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* Clean 3-Column Photo Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {INSTAGRAM_POSTS.map((post) => (
-            <div
+            <button
+              type="button"
               key={post.id}
-              className="bg-white border-2 border-rock p-4 hover:border-[#1B3C1F] transition-all group overflow-hidden flex flex-col justify-between brutallist-shadow"
+              onClick={() => setActivePost(post)}
+              className="bg-[#F4F1EA] border border-stone-300 hover:border-stone-900 transition-colors group overflow-hidden flex flex-col text-left cursor-pointer"
             >
-              {/* Image Container with Hover overlay */}
-              <div className="relative aspect-square border-2 border-rock overflow-hidden bg-black shrink-0">
+              <div className="relative aspect-square w-full border-b border-stone-300 overflow-hidden bg-stone-900">
                 <img
                   src={post.imageUrl}
-                  alt={`${post.caption} - RideHard Northeast India motorcycle travel highlights`}
+                  alt={post.caption}
                   loading="lazy"
-                  className="w-full h-full object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-300 filter grayscale group-hover:grayscale-0"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                   referrerPolicy="no-referrer"
                 />
-                
-                {/* Overlay details */}
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-6 text-white font-mono font-black text-sm">
-                  <span className="flex items-center gap-1.5 hover:text-[#1B3C1F] transition-colors">
-                    <Heart size={18} fill="#1B3C1F" className="text-[#1B3C1F]" /> 
-                    {post.likes}
-                  </span>
-                  <span className="flex items-center gap-1.5 hover:text-white/80 transition-colors">
-                    <MessageCircle size={18} fill="white" className="text-white" /> 
-                    {post.comments}
-                  </span>
-                </div>
               </div>
 
-              {/* Caption */}
-              <div className="pt-4 font-mono text-[11px] text-left leading-relaxed text-rock/80 flex-grow flex flex-col justify-between">
-                <p className="line-clamp-2">"{post.caption}"</p>
-                <div className="text-[#1B3C1F] font-bold mt-2.5 flex items-center gap-1">
-                  <Instagram size={12} />
-                  <span>VIEW POST ON INSTAGRAM</span>
+              <div className="p-4 flex flex-col justify-between flex-grow w-full">
+                <p className="text-xs text-stone-800 leading-relaxed line-clamp-2 mb-3">
+                  {post.caption}
+                </p>
+                <div className="flex items-center justify-between text-[11px] text-stone-500 font-mono tabular-nums pt-2 border-t border-stone-300/80">
+                  <span className="font-sans font-medium text-stone-700">{post.location}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="flex items-center gap-1">
+                      <Heart size={12} /> {post.likes}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <MessageCircle size={12} /> {post.comments}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
-
       </div>
+
+      {/* Photo Lightbox Modal */}
+      {activePost && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expedition photo preview"
+          onClick={() => setActivePost(null)}
+        >
+          <div
+            className="bg-[#F4F1EA] border border-stone-900 max-w-xl w-full overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#141516] text-white px-5 py-3.5 flex items-center justify-between border-b border-stone-800">
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-200">
+                {activePost.location}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActivePost(null)}
+                className="text-stone-400 hover:text-white p-1.5 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+                aria-label="Close photo"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="aspect-square w-full bg-stone-950">
+              <img
+                src={activePost.imageUrl}
+                alt={activePost.caption}
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+            <div className="p-5 space-y-3">
+              <p className="text-sm text-stone-800 leading-relaxed">{activePost.caption}</p>
+              <div className="flex items-center gap-4 text-xs font-mono text-stone-600 tabular-nums pt-2 border-t border-stone-300">
+                <span className="flex items-center gap-1.5">
+                  <Heart size={13} className="text-oxide" /> {activePost.likes} likes
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <MessageCircle size={13} /> {activePost.comments} comments
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

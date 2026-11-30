@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Star, MessageSquareCode, PlusCircle, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { Star, Plus, CheckCircle2 } from 'lucide-react';
 import { RiderLog } from '../types.ts';
 
 interface SurvivorLogsProps {
@@ -40,88 +40,90 @@ export default function SurvivorLogs({ logs, onSubmitLog }: SurvivorLogsProps) {
   };
 
   return (
-    <section className="w-full bg-stone-900 text-[#E2DFD9] py-20 px-4 md:px-8 border-b border-stone-805" id="rider-logs">
+    <section
+      className="w-full bg-[#141516] text-stone-100 py-20 px-4 sm:px-6 lg:px-8 border-b border-stone-800"
+      id="rider-logs"
+    >
       <div className="max-w-7xl mx-auto">
-        
-        {/* Title Block */}
-        <div className="mb-12 border-b border-stone-700 pb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-          <div className="space-y-1">
-            <span className="text-xs font-mono font-bold tracking-widest text-oxide-light uppercase bg-oxide/10 px-3 py-1 rounded-full">
-              🌲 Guest Stories & Adventure Reviews
-            </span>
-            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold font-display tracking-tight text-white uppercase mt-1">
-              Rider Testimonials & Logs
+        {/* Header */}
+        <div className="mb-12 border-b border-stone-800 pb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-oxide-light uppercase mb-2">
+              Guest Debriefs
+            </p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight text-white uppercase">
+              Rider Reviews
             </h2>
           </div>
           <button
+            type="button"
             onClick={() => setShowForm(!showForm)}
-            className="bg-oxide text-white hover:bg-white hover:text-stone-950 transition-all font-bold text-xs uppercase px-5 py-3 rounded-lg shadow-md cursor-pointer flex items-center gap-1.5"
+            className="bg-oxide text-white hover:bg-oxide-dark transition-colors font-semibold text-xs px-5 py-2.5 cursor-pointer flex items-center gap-1.5 min-h-[44px] whitespace-nowrap"
           >
-            <PlusCircle size={14} />
-            {showForm ? 'Close Review Panel' : 'Write a Guest Review'}
+            <Plus size={14} />
+            {showForm ? 'Close Form' : 'Write a Review'}
           </button>
         </div>
 
-        {/* Testimonials Submission Form */}
+        {/* Review Submission Form (Unified 0px sharp geometry) */}
         {showForm && (
-          <div className="bg-stone-955 text-stone-100 border border-stone-800 p-6 md:p-8 mb-12 max-w-2xl mx-auto rounded-2xl shadow-xl text-left">
-            <h3 className="text-xl font-bold font-sans uppercase tracking-tight mb-6 border-b border-stone-850 pb-3 flex items-center gap-2 text-white">
-              <MessageSquareCode size={20} className="text-oxide" />
-              Write A Travel Review
+          <div className="bg-[#1C1E20] text-stone-100 border border-stone-700 p-6 md:p-8 mb-12 max-w-2xl mx-auto text-left">
+            <h3 className="text-lg font-bold font-display uppercase tracking-wide mb-6 border-b border-stone-800 pb-3 text-white">
+              Submit a Trip Review
             </h3>
 
             <form onSubmit={handleSubmit} className="space-y-5 font-sans text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-bold uppercase text-stone-400 tracking-wider">Your Full Name</label>
+                  <label className="font-semibold text-stone-300">Full Name</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Elena Rostova"
+                    placeholder="e.g. Rohan Kulkarni"
                     value={riderName}
                     onChange={(e) => setRiderName(e.target.value)}
-                    className="bg-stone-900 border border-stone-800 rounded-lg p-3 outline-none focus:border-oxide text-stone-100 font-medium min-h-[44px]"
+                    className="bg-[#141516] border border-stone-700 px-3 py-2.5 outline-none focus:border-oxide-light text-stone-100 min-h-[44px]"
                   />
                 </div>
-                
+
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-bold uppercase text-stone-400 tracking-wider">Route Completed</label>
+                  <label className="font-semibold text-stone-300">Route Completed</label>
                   <input
                     type="text"
                     placeholder="e.g. Sela Pass Loop"
                     value={route}
                     onChange={(e) => setRoute(e.target.value)}
-                    className="bg-stone-900 border border-stone-800 rounded-lg p-3 outline-none focus:border-oxide text-stone-100 font-medium min-h-[44px]"
+                    className="bg-[#141516] border border-stone-700 px-3 py-2.5 outline-none focus:border-oxide-light text-stone-100 min-h-[44px]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-bold uppercase text-stone-400 tracking-wider">Select Rating</label>
+                  <label className="font-semibold text-stone-300">Rating</label>
                   <select
                     value={rating}
                     onChange={(e) => setRating(Number(e.target.value))}
-                    className="bg-stone-900 border border-stone-800 rounded-lg p-3 outline-none focus:border-oxide font-bold text-stone-100 px-2.5 min-h-[44px]"
+                    className="bg-[#141516] border border-stone-700 px-3 py-2.5 outline-none focus:border-oxide-light font-medium text-stone-100 min-h-[44px]"
                   >
-                    <option value={5} className="bg-stone-955 text-white">⭐⭐⭐⭐⭐ (Excellent Bikes & Guides)</option>
-                    <option value={4} className="bg-stone-955 text-white">⭐⭐⭐⭐ (Very Helpful Support Team)</option>
-                    <option value={3} className="bg-stone-955 text-white">⭐⭐⭐ (Fair Riding Experience)</option>
-                    <option value={2} className="bg-stone-955 text-white">⭐⭐ (Average Maintenance)</option>
-                    <option value={1} className="bg-stone-955 text-white">⭐ (Disappointing Setup)</option>
+                    <option value={5}>5 / 5 — Excellent Bikes &amp; Support</option>
+                    <option value={4}>4 / 5 — Very Helpful Team</option>
+                    <option value={3}>3 / 5 — Fair Riding Experience</option>
+                    <option value={2}>2 / 5 — Average Maintenance</option>
+                    <option value={1}>1 / 5 — Needs Improvement</option>
                   </select>
                 </div>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="font-bold uppercase text-stone-400 tracking-wider">Your Tour Review Comments</label>
+                <label className="font-semibold text-stone-300">Review Notes</label>
                 <textarea
                   required
                   rows={4}
-                  placeholder="Describe the motorcycle comfort, throttle response, accessories, permit support, and team communication..."
+                  placeholder="Share feedback on bike condition, suspension setup, permit assistance, and route support..."
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
-                  className="bg-stone-900 border border-stone-800 rounded-lg p-3 outline-none focus:border-oxide text-stone-100 font-medium min-h-[44px]"
+                  className="bg-[#141516] border border-stone-700 p-3 outline-none focus:border-oxide-light text-stone-100 min-h-[44px]"
                 />
               </div>
 
@@ -129,80 +131,70 @@ export default function SurvivorLogs({ logs, onSubmitLog }: SurvivorLogsProps) {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-lg cursor-pointer transition-colors border border-stone-750"
+                  className="px-4 py-2.5 bg-transparent hover:bg-stone-800 text-stone-300 cursor-pointer transition-colors border border-stone-700 min-h-[40px]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-oxide text-white hover:bg-stone-100 hover:text-stone-950 rounded-lg font-bold cursor-pointer uppercase transition-colors shadow-md min-h-[44px]"
+                  className="px-5 py-2.5 bg-oxide text-white hover:bg-oxide-dark font-semibold cursor-pointer transition-colors min-h-[40px]"
                 >
-                  {isSubmitting ? 'Submitting...' : 'Submit Review'}
+                  {isSubmitting ? 'Submitting...' : 'Post Review'}
                 </button>
               </div>
             </form>
           </div>
         )}
 
-        {/* Inline success toast */}
+        {/* Inline Confirmation */}
         {success && (
-          <div className="p-4 bg-emerald-950 text-emerald-300 border border-emerald-800 text-center text-xs font-bold max-w-sm mx-auto mb-12 rounded-xl uppercase animate-bounce flex items-center justify-center gap-2">
+          <div className="p-4 bg-[#1C1E20] text-oxide-light border border-oxide text-center text-xs font-semibold max-w-sm mx-auto mb-10 flex items-center justify-center gap-2">
             <CheckCircle2 size={16} />
-            🎉 Review submitted successfully. Posted.
+            <span>Review published. Thank you for riding with us.</span>
           </div>
         )}
 
-        {/* Testimonials grid layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+        {/* Reviews Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
           {logs.map((log) => (
-            <div
+            <article
               key={log.id}
-              className="bg-stone-955 border border-stone-800 p-6 flex flex-col justify-between hover:border-stone-750 transition-colors rounded-2xl shadow-lg"
+              className="bg-[#1C1E20] border border-stone-800 p-6 flex flex-col justify-between"
             >
               <div>
-                {/* Rating display */}
-                <div className="flex items-center gap-1.5 mb-4 text-oxide">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={14}
-                      fill={i < log.rating ? '#1B3C1F' : 'transparent'}
-                      className={i < log.rating ? 'opacity-100' : 'opacity-30'}
-                    />
-                  ))}
-                  <span className="text-[10px] text-stone-400 font-mono ml-2 uppercase">
-                    Rated {log.rating}/5.0
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="flex items-center gap-0.5 text-oxide-light" aria-label={`Rated ${log.rating} out of 5`}>
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        size={14}
+                        fill={i < log.rating ? 'currentColor' : 'none'}
+                        className={i < log.rating ? 'text-oxide-light' : 'text-stone-600'}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs text-stone-400 font-mono tabular-nums">
+                    {log.rating}.0 / 5
                   </span>
                 </div>
 
-                {/* Feedback description block */}
-                <p className="font-sans text-xs text-stone-300 leading-relaxed mb-6 italic border-l border-oxide/40 pl-3">
-                  "{log.feedback}"
-                </p>
+                <blockquote className="font-sans text-sm text-stone-200 leading-relaxed mb-6">
+                  &ldquo;{log.feedback}&rdquo;
+                </blockquote>
               </div>
 
-              {/* Rider profile footer metadata block */}
-              <div className="mt-4 pt-4 border-t border-stone-850/50 flex justify-between items-end font-sans text-xs">
-                <div>
-                  <span className="text-stone-500 uppercase text-[9px] block leading-none font-semibold">Verified Traveler</span>
-                  <span className="font-bold text-white mt-1 inline-block truncate max-w-[200px]">
-                    {log.riderName}
-                  </span>
-                </div>
-                
-                <div className="text-right">
-                  <span className="text-oxide uppercase font-bold block leading-none flex items-center justify-end gap-0.5">
-                    {log.route}
-                    <ArrowUpRight size={10} />
-                  </span>
-                  <span className="text-stone-500 text-[10px] mt-1 inline-block">{log.date}</span>
+              <div className="pt-4 border-t border-stone-800 flex flex-wrap justify-between items-center gap-2 text-xs">
+                <span className="font-semibold text-white">{log.riderName}</span>
+                <div className="flex items-center gap-2 text-stone-400">
+                  {log.route && <span className="text-oxide-light font-medium">{log.route}</span>}
+                  {log.route && log.date && <span aria-hidden="true">·</span>}
+                  {log.date && <span className="font-mono tabular-nums">{log.date}</span>}
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
-
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Itinerary } from '../types.ts';
-import { Map, Calendar, Sun, Navigation, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { SELA_PASS_IMAGE } from '../constants.ts';
 
 interface ItinerariesListProps {
@@ -9,79 +9,89 @@ interface ItinerariesListProps {
 }
 
 export default function ItinerariesList({ itineraries, onSelectItinerary }: ItinerariesListProps) {
-  // If no itineraries from DB, provide a fallback common itinerary to preserve the section
-  const displayItineraries = itineraries.length > 0 ? itineraries : [
-    {
-      id: 'default-itin-1',
-      title: 'Tawang Monastic High-Altitude Circuit',
-      days: '7 Days / 6 Nights',
-      bestTimeToVisit: 'March to October',
-      suggestedVehicle: 'Himalayan 450',
-      typicalWeather: 'Chilly winds, possible snow, unpredictable rain.',
-      mapImageUrl: SELA_PASS_IMAGE,
-      thingsToDo: [
-        'Conquer the icy Sela Pass (13,700 ft)',
-        'Visit the historic Tawang Monastery',
-        'Ride through misty pine-filled valleys in Bomdila'
-      ],
-      createdAt: new Date().toISOString()
-    }
-  ];
+  const displayItineraries =
+    itineraries.length > 0
+      ? itineraries
+      : [
+          {
+            id: 'default-itin-1',
+            title: 'Tawang Monastic High-Altitude Circuit',
+            days: '7 Days / 6 Nights',
+            bestTimeToVisit: 'March to October',
+            suggestedVehicle: 'Himalayan 450',
+            typicalWeather: 'Chilly winds, possible snow, unpredictable rain.',
+            mapImageUrl: SELA_PASS_IMAGE,
+            thingsToDo: [
+              'Conquer the icy Sela Pass (13,700 ft)',
+              'Visit the historic Tawang Monastery',
+              'Ride through misty pine-filled valleys in Bomdila',
+            ],
+            createdAt: new Date().toISOString(),
+          },
+        ];
 
   return (
-    <section className="bg-stone-900 text-stone-100 py-16 px-4 md:px-8 border-b border-stone-800">
+    <section
+      id="expeditions-list"
+      className="bg-[#1C1E20] text-stone-100 py-20 px-4 sm:px-6 lg:px-8 border-b border-stone-800"
+    >
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 pb-8 border-b border-stone-800 gap-6">
           <div>
-            <h2 className="text-2xl sm:text-3xl md:text-5xl font-display uppercase tracking-tight text-white mb-2">
-              Signature Northeast <span className="text-oxide">Expeditions</span>
-            </h2>
-            <p className="text-stone-400 font-sans text-sm md:text-base max-w-2xl">
-              Curated, battle-tested routes through Arunachal, Meghalaya, and Assam. Select a detailed itinerary to explore day-by-day stops and terrain notes.
+            <p className="text-xs font-medium tracking-wider uppercase text-oxide-light mb-2">
+              Curated Mountain Circuits
             </p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold uppercase tracking-tight text-white">
+              Northeast Expeditions
+            </h2>
           </div>
+          <p className="text-stone-400 font-sans text-sm max-w-md leading-relaxed">
+            Field-tested overland routes across Arunachal Pradesh, Meghalaya, and Assam with seasonal windows and recommended bikes.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {displayItineraries.map((itin) => (
-            <div 
+            <button
+              type="button"
               key={itin.id}
-              className="bg-stone-950 border-2 border-stone-850 p-0 flex flex-col hover:border-oxide/50 transition-colors cursor-pointer group shadow-[4px_4px_0px_#1C1D1F] hover:shadow-[4px_4px_0px_#1B3C1F]"
               onClick={() => onSelectItinerary(itin)}
+              className="bg-[#141516] border border-stone-800 flex flex-col text-left hover:border-stone-600 transition-colors cursor-pointer group"
             >
-              <div className="h-48 w-full relative overflow-hidden bg-stone-900 border-b-2 border-stone-850">
-                <img 
-                  src={itin.mapImageUrl} 
-                  alt={`${itin.title} Route Map - Northeast India Motorcycle Overland Expedition`} 
+              <div className="aspect-[16/10] w-full relative overflow-hidden bg-stone-900 border-b border-stone-800">
+                <img
+                  src={itin.mapImageUrl}
+                  alt={`${itin.title} overland route terrain`}
                   loading="lazy"
-                  className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-500 opacity-80 group-hover:opacity-100"
+                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                   referrerPolicy="no-referrer"
                 />
-                <div className="absolute top-4 left-4 bg-black/80 px-3 py-1 font-mono text-[10px] font-bold uppercase text-white backdrop-blur-sm border border-stone-700">
-                  <Calendar size={12} className="inline mr-1" /> {itin.days}
-                </div>
               </div>
-              <div className="p-6 flex-grow flex flex-col">
-                <h3 className="text-xl font-display uppercase text-white mb-3 group-hover:text-oxide transition-colors">
-                  {itin.title}
-                </h3>
-                
-                <div className="space-y-3 mb-6 mt-auto">
-                  <div className="flex items-start gap-2 text-xs font-sans text-stone-400">
-                    <Sun size={14} className="text-stone-500 shrink-0 mt-0.5" />
-                    <span className="font-bold">Season:</span> {itin.bestTimeToVisit}
-                  </div>
-                  <div className="flex items-start gap-2 text-xs font-sans text-stone-400">
-                    <Navigation size={14} className="text-stone-500 shrink-0 mt-0.5" />
-                    <span className="font-bold">Bike:</span> {itin.suggestedVehicle}
-                  </div>
+
+              <div className="p-6 flex-grow flex flex-col w-full">
+                <div className="flex items-center gap-2 text-xs text-stone-400 mb-2 font-mono tabular-nums">
+                  <span className="text-oxide-light font-medium">{itin.days}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{itin.bestTimeToVisit}</span>
                 </div>
 
-                <button className="w-full bg-stone-900 border-2 border-stone-800 text-stone-300 font-bold uppercase text-xs py-3 tracking-wider flex items-center justify-center gap-2 group-hover:bg-oxide group-hover:text-white group-hover:border-oxide transition-colors mt-auto rounded-none min-h-[44px]">
-                  View Full Itinerary <ArrowRight size={14} />
-                </button>
+                <h3 className="text-xl font-bold text-white mb-4 group-hover:text-oxide-light transition-colors">
+                  {itin.title}
+                </h3>
+
+                <dl className="border-t border-stone-800 pt-3 mb-6 mt-auto text-xs space-y-1.5">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-stone-400">Recommended Bike</dt>
+                    <dd className="text-stone-200 font-medium">{itin.suggestedVehicle}</dd>
+                  </div>
+                </dl>
+
+                <span className="w-full border border-stone-700 group-hover:bg-oxide group-hover:border-oxide text-stone-200 group-hover:text-white font-semibold text-xs py-2.5 px-4 flex items-center justify-between transition-colors min-h-[40px]">
+                  <span>View Itinerary</span>
+                  <ArrowRight size={14} />
+                </span>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>

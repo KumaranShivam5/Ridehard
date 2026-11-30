@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldAlert, Compass, UserCheck, Terminal, LogOut, Menu, X } from 'lucide-react';
-import { COMPASS_COORDINATES } from '../constants.ts';
+import { UserCheck, Terminal, LogOut, Menu, X } from 'lucide-react';
 
 interface HeaderProps {
   currentUser: any;
@@ -11,241 +10,268 @@ interface HeaderProps {
   onVerifyBooking: () => void;
 }
 
-export default function Header({ currentUser, onLogin, onLogout, activeView, setView, onVerifyBooking }: HeaderProps) {
+export default function Header({
+  currentUser,
+  onLogin,
+  onLogout,
+  activeView,
+  setView,
+  onVerifyBooking,
+}: HeaderProps) {
   const isAdmin = currentUser?.email === 'kumaranshivam57@gmail.com';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <header className="w-full bg-stone-900 text-stone-100 border-b-4 border-stone-950 font-sans select-none" id="command-header">
-      {/* Top Banner Alert Segment */}
-      <div className="w-full bg-oxide text-white font-bold text-[11px] md:text-xs py-2.5 px-4 flex justify-between items-center tracking-wider border-b border-stone-950">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-none bg-white animate-pulse" />
-          <span className="uppercase font-semibold tracking-wide text-[10px] md:text-xs">Live Route Dispatch Update — Sela Pass & Tawang Roadways Open & Beautifully Clear</span>
-        </div>
-        <div className="hidden md:flex items-center gap-1.5 font-sans text-[10px] bg-black/40 px-3 py-1 rounded-none border border-white/10">
-          <Compass size={12} className="text-white" />
-          <span>ROUTE HUB: Guwahati – Shillong – Ziro – Sela – Tawang</span>
-        </div>
-      </div>
+    <header
+      className="w-full bg-[#141516] text-stone-100 border-b border-stone-800 font-sans select-none sticky top-0 z-40"
+      id="command-header"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Single-line Brand Wordmark */}
+        <a
+          href="#tour-hero-header"
+          onClick={(e) => {
+            if (activeView === 'admin') {
+              e.preventDefault();
+              setView('client');
+            }
+          }}
+          className="text-2xl font-display font-bold tracking-tight text-white uppercase whitespace-nowrap shrink-0 hover:text-oxide-light transition-colors"
+        >
+          RideHard
+        </a>
 
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-5 flex justify-between items-center gap-4">
-        {/* Logo and Tactical Branding */}
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => setView('client')}>
-          <div className="bg-oxide text-stone-100 font-bold text-xl px-4 py-1.5 rounded-none border-2 border-white shadow-[2px_2px_0px_#1C1D1F] tracking-tighter">
-            RIDE
-          </div>
-          <div>
-            <div className="text-xl md:text-2xl font-bold font-display tracking-tight leading-none text-white uppercase">
-              RIDEHARD TOURS
-            </div>
-            <p className="text-[10px] text-stone-300 font-bold tracking-wider uppercase leading-none mt-1.5">
-              Heavy-Duty Motorcycle Rentals & Multi-Terrain Mountain Expeditions
-            </p>
-          </div>
-        </div>
-
-        {/* Mobile Hamburger menu Button */}
-        <div className="flex md:hidden items-center">
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 border-2 border-stone-700 bg-stone-800 text-stone-100 hover:bg-stone-700 transition-colors cursor-pointer min-h-[44px] flex items-center justify-center gap-1 font-bold uppercase text-[11px]"
-            aria-label="Toggle Menu"
-          >
-            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            <span>Menu</span>
-          </button>
-        </div>
-
-        {/* Tactical Actions and User profile login status - Desktop Only */}
-        <div className="hidden lg:flex items-center justify-end gap-1.5 xl:gap-3 whitespace-nowrap overflow-hidden">
-          <button
-            onClick={onVerifyBooking}
-            className="px-2 xl:px-4 py-2 text-[10px] xl:text-xs font-bold bg-oxide text-white hover:bg-stone-105 transition-colors uppercase rounded-none border-2 border-stone-700 shadow-[2px_2px_0px_#1C1D1F] cursor-pointer flex items-center gap-1.5 min-h-[40px] xl:min-h-[44px]"
-          >
-            Verify Booking
-          </button>
-          <a
-            href="#why-armor"
-            className="px-2 xl:px-4 py-2 text-[10px] xl:text-xs font-bold bg-stone-800 text-stone-100 hover:bg-stone-650 transition-colors uppercase rounded-none border-2 border-stone-700 font-bold block flex items-center min-h-[40px] xl:min-h-[44px]"
-          >
-            Our Advantage
-          </a>
+        {/* Zone 2: Concise single-line navigation links */}
+        <nav
+          aria-label="Primary"
+          className="hidden lg:flex items-center gap-7 text-sm font-medium text-stone-300"
+        >
           <a
             href="#fleet-grid"
-            className="px-2 xl:px-4 py-2 text-[10px] xl:text-xs font-bold bg-stone-800 text-stone-100 hover:bg-stone-650 transition-colors uppercase rounded-none border-2 border-stone-700 font-bold block flex items-center min-h-[40px] xl:min-h-[44px]"
+            onClick={() => activeView === 'admin' && setView('client')}
+            className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
-            Rental Fleet
+            Fleet
+          </a>
+          <a
+            href="#expeditions-list"
+            onClick={() => activeView === 'admin' && setView('client')}
+            className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Routes
+          </a>
+          <a
+            href="#why-armor"
+            onClick={() => activeView === 'admin' && setView('client')}
+            className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Support
           </a>
           <a
             href="#active-journal"
-            className="px-2 xl:px-4 py-2 text-[10px] xl:text-xs font-bold bg-stone-800 text-stone-100 hover:bg-stone-650 transition-colors uppercase rounded-none border-2 border-stone-700 font-bold block flex items-center min-h-[40px] xl:min-h-[44px]"
+            onClick={() => activeView === 'admin' && setView('client')}
+            className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
-            Adventure Journal
+            Journal
           </a>
+          <button
+            type="button"
+            onClick={onVerifyBooking}
+            className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer text-left"
+          >
+            Verify Booking
+          </button>
+        </nav>
 
-          {/* Admin Command Core Trigger */}
+        {/* Zone 3: Single primary action / active user session */}
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
           {isAdmin && (
             <button
+              type="button"
               onClick={() => setView(activeView === 'admin' ? 'client' : 'admin')}
-              className={`px-2 xl:px-4 py-2 text-[10px] xl:text-xs font-bold border-2 rounded-none uppercase cursor-pointer flex items-center gap-1 transition-all min-h-[40px] xl:min-h-[44px] ${
+              className={`px-3.5 py-2 text-xs font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] ${
                 activeView === 'admin'
-                  ? 'bg-stone-950 text-oxide border-oxide font-bold'
-                  : 'bg-oxide text-white border-oxide hover:bg-stone-100 hover:text-stone-900 border-2'
+                  ? 'bg-stone-900 text-oxide-light border-oxide-light'
+                  : 'bg-transparent text-stone-200 border-stone-700 hover:border-stone-500 hover:text-white'
               }`}
             >
-              <Terminal size={12} />
-              {activeView === 'admin' ? 'User Preview' : 'Admin Panel'}
+              <Terminal size={13} />
+              {activeView === 'admin' ? 'Exit Admin' : 'Admin'}
             </button>
           )}
 
-          {/* Core Auth Mechanism for Veteran login */}
           {currentUser ? (
-            <div className="flex items-center gap-2 bg-stone-950 border-2 border-stone-800 p-1 xl:p-1.5 pr-2 xl:pr-4 rounded-none min-h-[40px] xl:min-h-[44px]">
+            <div className="flex items-center gap-2.5 bg-stone-900 border border-stone-800 px-2.5 py-1.5 min-h-[40px]">
               {currentUser.photoURL ? (
                 <img
                   src={currentUser.photoURL}
-                  alt={currentUser.displayName || 'Explorer'}
-                  className="w-6 h-6 xl:w-7 xl:h-7 border border-stone-700 rounded-none shrink-0"
+                  alt={currentUser.displayName || 'Rider profile'}
+                  className="w-6 h-6 object-cover shrink-0 border border-stone-700"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <div className="w-6 h-6 xl:w-7 xl:h-7 shrink-0 bg-oxide text-white font-bold flex items-center justify-center border border-stone-750 rounded-none text-[10px] xl:text-xs">
-                  E
+                <div className="w-6 h-6 shrink-0 bg-oxide text-white font-semibold flex items-center justify-center text-xs">
+                  {(currentUser.displayName || 'R').charAt(0).toUpperCase()}
                 </div>
               )}
-              <div className="flex flex-col text-left font-sans shrink-0">
-                <span className="text-[9px] xl:text-[10px] font-bold leading-none text-stone-200 w-16 xl:w-24 truncate uppercase">
-                  {currentUser.displayName || 'Guest Explorer'}
-                </span>
-                <span className="text-[8px] xl:text-[9px] text-[#A29F99] truncate w-16 xl:w-24 font-bold overflow-hidden mt-0.5">
-                  {currentUser.email}
-                </span>
-              </div>
+              <span className="text-xs font-medium text-stone-200 max-w-[110px] truncate whitespace-nowrap">
+                {currentUser.displayName || 'Rider'}
+              </span>
               <button
+                type="button"
                 onClick={onLogout}
-                title="Sign out of account"
-                className="ml-0.5 hover:text-oxide transition-colors cursor-pointer text-stone-400"
+                title="Sign out"
+                aria-label="Sign out"
+                className="text-stone-400 hover:text-white transition-colors cursor-pointer p-1"
               >
-                <LogOut size={12} className="xl:hidden" />
-                <LogOut size={14} className="hidden xl:block" />
+                <LogOut size={14} />
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={onLogin}
-              className="px-2 xl:px-4 py-2 bg-oxide text-white hover:bg-stone-100 hover:text-stone-900 border-2 border-stone-900 rounded-none transition-all flex items-center gap-1 text-[10px] xl:text-xs font-bold shadow-[2px_2px_0px_#1C1D1F] cursor-pointer min-h-[40px] xl:min-h-[44px]"
+              className="px-4 py-2 bg-oxide text-white hover:bg-oxide-dark transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]"
             >
-              <UserCheck size={12} />
-              Guest Login
+              <UserCheck size={14} />
+              Sign In
             </button>
           )}
         </div>
+
+        {/* Mobile Menu Toggle */}
+        <div className="flex lg:hidden items-center">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-2 border border-stone-700 bg-stone-900 text-stone-100 hover:bg-stone-800 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Menu Panel */}
+      {/* Mobile Navigation Drawer */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-stone-955 border-t-2 border-stone-950 p-4 space-y-3 font-sans flex flex-col">
+        <div className="lg:hidden bg-[#141516] border-t border-stone-800 px-4 py-4 space-y-2 font-sans">
+          <a
+            href="#fleet-grid"
+            onClick={() => {
+              if (activeView === 'admin') setView('client');
+              setIsMobileMenuOpen(false);
+            }}
+            className="block px-3 py-3 text-sm font-medium text-stone-200 hover:text-white border-b border-stone-800/80 min-h-[44px]"
+          >
+            Fleet
+          </a>
+          <a
+            href="#expeditions-list"
+            onClick={() => {
+              if (activeView === 'admin') setView('client');
+              setIsMobileMenuOpen(false);
+            }}
+            className="block px-3 py-3 text-sm font-medium text-stone-200 hover:text-white border-b border-stone-800/80 min-h-[44px]"
+          >
+            Routes
+          </a>
+          <a
+            href="#why-armor"
+            onClick={() => {
+              if (activeView === 'admin') setView('client');
+              setIsMobileMenuOpen(false);
+            }}
+            className="block px-3 py-3 text-sm font-medium text-stone-200 hover:text-white border-b border-stone-800/80 min-h-[44px]"
+          >
+            Support
+          </a>
+          <a
+            href="#active-journal"
+            onClick={() => {
+              if (activeView === 'admin') setView('client');
+              setIsMobileMenuOpen(false);
+            }}
+            className="block px-3 py-3 text-sm font-medium text-stone-200 hover:text-white border-b border-stone-800/80 min-h-[44px]"
+          >
+            Journal
+          </a>
           <button
+            type="button"
             onClick={() => {
               onVerifyBooking();
               setIsMobileMenuOpen(false);
             }}
-            className="w-full text-center px-4 py-3 text-xs font-bold bg-oxide text-white hover:bg-stone-105 transition-colors uppercase rounded-none border-2 border-stone-700 shadow-[2px_2px_0px_#1C1D1F] cursor-pointer flex items-center justify-center gap-1.5 min-h-[44px]"
+            className="w-full text-left px-3 py-3 text-sm font-medium text-stone-200 hover:text-white border-b border-stone-800/80 cursor-pointer min-h-[44px]"
           >
             Verify Booking
           </button>
-          
-          <a
-            href="#why-armor"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="w-full text-center px-4 py-3 text-xs font-bold bg-stone-800 text-stone-100 hover:bg-stone-750 transition-colors uppercase rounded-none border-2 border-stone-700 block min-h-[44px] flex items-center justify-center"
-          >
-            Our Advantage
-          </a>
-          
-          <a
-            href="#fleet-grid"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="w-full text-center px-4 py-3 text-xs font-bold bg-stone-800 text-stone-100 hover:bg-stone-750 transition-colors uppercase rounded-none border-2 border-stone-700 block min-h-[44px] flex items-center justify-center"
-          >
-            Rental Fleet
-          </a>
-          
-          <a
-            href="#active-journal"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="w-full text-center px-4 py-3 text-xs font-bold bg-stone-800 text-stone-100 hover:bg-stone-750 transition-colors uppercase rounded-none border-2 border-stone-700 block min-h-[44px] flex items-center justify-center"
-          >
-            Adventure Journal
-          </a>
 
-          {/* Admin Toggle */}
           {isAdmin && (
             <button
+              type="button"
               onClick={() => {
                 setView(activeView === 'admin' ? 'client' : 'admin');
                 setIsMobileMenuOpen(false);
               }}
-              className={`w-full justify-center px-4 py-3 text-xs font-bold border-2 rounded-none uppercase cursor-pointer flex items-center justify-center gap-1.5 transition-all min-h-[44px] ${
-                activeView === 'admin'
-                  ? 'bg-stone-950 text-oxide border-oxide font-bold'
-                  : 'bg-oxide text-white border-oxide hover:bg-stone-100 hover:text-stone-900 border-2'
-              }`}
+              className="w-full text-left px-3 py-3 text-sm font-medium text-oxide-light border-b border-stone-800/80 flex items-center gap-2 cursor-pointer min-h-[44px]"
             >
               <Terminal size={14} />
-              {activeView === 'admin' ? 'User Preview' : 'Admin Panel'}
+              {activeView === 'admin' ? 'Exit Admin' : 'Admin Console'}
             </button>
           )}
 
-          {/* User profile */}
-          {currentUser ? (
-            <div className="flex items-center justify-between bg-stone-900 border-2 border-stone-800 p-2.5 rounded-none">
-              <div className="flex items-center gap-2.5">
-                {currentUser.photoURL ? (
-                  <img
-                    src={currentUser.photoURL}
-                    alt={currentUser.displayName || 'Explorer'}
-                    className="w-8 h-8 border border-stone-700 rounded-none animate-none"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <div className="w-8 h-8 bg-oxide text-white font-bold flex items-center justify-center border border-stone-750 rounded-none text-xs">
-                    E
+          <div className="pt-2">
+            {currentUser ? (
+              <div className="flex items-center justify-between bg-stone-900 border border-stone-800 p-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {currentUser.photoURL ? (
+                    <img
+                      src={currentUser.photoURL}
+                      alt={currentUser.displayName || 'Rider'}
+                      className="w-8 h-8 object-cover border border-stone-700 shrink-0"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 bg-oxide text-white font-semibold flex items-center justify-center text-xs shrink-0">
+                      {(currentUser.displayName || 'R').charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-white truncate">
+                      {currentUser.displayName || 'Rider'}
+                    </div>
+                    <div className="text-[11px] text-stone-400 truncate">
+                      {currentUser.email}
+                    </div>
                   </div>
-                )}
-                <div className="flex flex-col text-left font-sans">
-                  <span className="text-[10px] font-bold leading-none text-stone-200 max-w-[150px] truncate uppercase">
-                    {currentUser.displayName || 'Guest Explorer'}
-                  </span>
-                  <span className="text-[9px] text-[#A29F99] scale-[0.9] origin-left truncate max-w-[150px] font-bold">
-                    {currentUser.email}
-                  </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onLogout();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="text-stone-400 hover:text-white p-2 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  aria-label="Sign out"
+                >
+                  <LogOut size={16} />
+                </button>
               </div>
+            ) : (
               <button
+                type="button"
                 onClick={() => {
-                  onLogout();
+                  onLogin();
                   setIsMobileMenuOpen(false);
                 }}
-                className="hover:text-oxide text-stone-400 p-2 rounded-none cursor-pointer min-h-[44px] flex items-center justify-center"
-                title="Sign out"
+                className="w-full px-4 py-3 bg-oxide text-white hover:bg-oxide-dark transition-colors flex items-center justify-center gap-2 text-xs font-semibold cursor-pointer min-h-[44px]"
               >
-                <LogOut size={16} />
+                <UserCheck size={14} />
+                Sign In
               </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => {
-                onLogin();
-                setIsMobileMenuOpen(false);
-              }}
-              className="w-full justify-center px-4 py-3 bg-oxide text-white hover:bg-stone-100 hover:text-stone-900 border-2 border-stone-900 rounded-none transition-all flex items-center gap-1.5 text-xs font-bold shadow-[2px_2px_0px_#1C1D1F] cursor-pointer min-h-[44px]"
-            >
-              <UserCheck size={14} />
-              Guest Login
-            </button>
-          )}
+            )}
+          </div>
         </div>
       )}
     </header>

@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ShieldCheck, Info, Gauge, AlertTriangle, CalendarRange, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { Info, AlertTriangle, CalendarRange, X } from 'lucide-react';
 import { Vehicle } from '../types.ts';
 import { getVehicleFallbackImage } from '../lib/imageFallbacks.ts';
 
@@ -13,21 +12,20 @@ interface FleetGridProps {
   onClearFilter?: () => void;
 }
 
-export default function FleetGrid({ 
-  vehicles, 
+export default function FleetGrid({
+  vehicles,
   onBookVehicle,
   startDate,
   endDate,
   filterActive,
-  onClearFilter
+  onClearFilter,
 }: FleetGridProps) {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [selectedDetailBike, setSelectedDetailBike] = useState<Vehicle | null>(null);
 
-  // Reset local category when date filters clear
   useEffect(() => {
     if (!filterActive) {
-       setActiveCategory('All');
+      setActiveCategory('All');
     }
   }, [filterActive]);
 
@@ -35,65 +33,71 @@ export default function FleetGrid({
 
   const filteredByCategory = useMemo(() => {
     if (activeCategory === 'All') return vehicles;
-    
-    return vehicles.filter(v => {
+
+    return vehicles.filter((v) => {
       const model = v.modelName?.toLowerCase() || '';
       if (activeCategory === 'Adventure') return model.includes('himalayan');
       if (activeCategory === 'Off-road') return model.includes('scram');
-      if (activeCategory === 'Commuter') return model.includes('interceptor');
+      if (activeCategory === 'Commuter')
+        return model.includes('interceptor') || model.includes('hunter') || model.includes('activa') || model.includes('ntorq');
       return true;
     });
   }, [vehicles, activeCategory]);
 
   return (
-    <section className="w-full bg-stone-900 text-stone-100 py-20 px-4 md:px-8 border-b border-stone-805" id="fleet-grid">
+    <section
+      className="w-full bg-[#141516] text-stone-100 py-20 px-4 sm:px-6 lg:px-8 border-b border-stone-800"
+      id="fleet-grid"
+    >
       <div className="max-w-7xl mx-auto">
-        
-        {/* Header Design with cozy layout */}
-        <div className="mb-12 border-b border-stone-700 pb-8 flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
-          <div className="space-y-2">
-            <span className="text-xs font-mono font-bold tracking-widest text-[#E2DFD9] uppercase bg-oxide/10 border border-oxide/40 px-3 py-1 rounded-none inline-block">
-              🌲 ACTIVE ALL-TERRAIN EXPEDITION RIGS
-            </span>
-            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold font-display tracking-tight text-white uppercase">
-              THE MOUNTAIN TOUR FLEET
+        {/* Section Header */}
+        <div className="mb-10 pb-8 border-b border-stone-800 flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
+          <div>
+            <p className="text-xs font-medium tracking-wider uppercase text-oxide-light mb-2">
+              Guwahati Dispatch Fleet
+            </p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight text-white uppercase">
+              Mountain Rental Fleet
             </h2>
           </div>
-          
-          <div className="flex items-center gap-3 font-sans text-xs text-stone-300 bg-stone-950 p-4 rounded-none border-2 border-stone-800">
-            <ShieldCheck size={18} className="text-oxide shrink-0" />
-            <span>All machinery includes custom tall-suspension tuning, dual-sport terrains, full-peripheral perimeter guards, and luggage mounts.</span>
-          </div>
+
+          <p className="text-sm text-stone-400 max-w-md leading-relaxed">
+            Every motorcycle is outfitted with high-altitude fuel mapping, dual-sport tires, perimeter crash guards, and rear luggage racks.
+          </p>
         </div>
 
-        {/* Date Filter Status Ribbon */}
+        {/* Date Filter Active Banner */}
         {filterActive && startDate && endDate && (
-          <div className="mb-6 p-4 bg-oxide/10 border-2 border-oxide/40 rounded-none flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-sans text-white shadow-[4px_4px_0px_#1B3C1F]">
+          <div className="mb-8 px-4 py-3.5 bg-[#1C1E20] border border-oxide flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs text-stone-200">
             <div className="flex items-center gap-2.5">
-              <CalendarRange size={16} className="text-oxide" />
+              <CalendarRange size={16} className="text-oxide-light shrink-0" />
               <p className="font-medium">
-                Showing <strong className="text-oxide-light uppercase text-sm font-bold">{vehicles.length} ready rigs</strong> during the tour schedule window from <strong className="underline">{startDate}</strong> to <strong className="underline">{endDate}</strong>.
+                Showing <span className="text-white font-semibold tabular-nums">{vehicles.length}</span> available motorcycles for{' '}
+                <span className="font-mono text-white tabular-nums">{startDate}</span> to{' '}
+                <span className="font-mono text-white tabular-nums">{endDate}</span>
               </p>
             </div>
             <button
+              type="button"
               onClick={onClearFilter}
-              className="text-white hover:text-oxide font-bold text-xs uppercase flex items-center gap-1.5 px-3 py-1.5 bg-stone-850 hover:bg-white hover:text-stone-950 transition-colors rounded-none cursor-pointer border-2 border-stone-700 min-h-[44px] min-h-[44px]"
+              className="text-stone-300 hover:text-white font-semibold text-xs flex items-center gap-1.5 px-3 py-2 border border-stone-700 hover:border-stone-500 transition-colors cursor-pointer min-h-[40px] whitespace-nowrap shrink-0"
             >
-              <X size={14} /> Reset Schedule Dates
+              <X size={14} /> Reset Dates
             </button>
           </div>
         )}
 
-        {/* Category Filters */}
-        <div className="flex flex-wrap gap-3 mb-10">
+        {/* Interactive Category Tabs */}
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#1C1E20] border border-stone-800 w-fit mb-10">
           {categories.map((cat) => (
             <button
+              type="button"
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-5 py-2 font-bold text-xs uppercase tracking-wider border-2 transition-all cursor-pointer rounded-none ${
+              className={`px-4 py-2 font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap min-h-[40px] ${
                 activeCategory === cat
-                  ? 'bg-oxide border-oxide text-stone-100 shadow-[4px_4px_0px_#1C1D1F]'
-                  : 'bg-stone-950 border-stone-800 text-stone-400 hover:text-white hover:border-stone-600'
+                  ? 'bg-oxide text-white'
+                  : 'text-stone-400 hover:text-white'
               }`}
             >
               {cat}
@@ -101,263 +105,231 @@ export default function FleetGrid({
           ))}
         </div>
 
-        {/* Empty State when no vehicles match filtered window */}
+        {/* Empty State */}
         {filteredByCategory.length === 0 ? (
-          <div className="bg-stone-950 border-2 border-stone-800 rounded-none p-6 md:p-12 text-center max-w-xl mx-auto font-sans">
-            <AlertTriangle size={36} className="text-oxide mx-auto mb-4" />
-            <h4 className="text-lg font-bold text-white uppercase mb-2">Inventory All Locked or None matched</h4>
-            <p className="text-xs text-stone-400 mb-6">
-              There are no available active machines matching these filters. Try modifying your timeline or category.
+          <div className="bg-[#1C1E20] border border-stone-800 p-8 md:p-12 text-center max-w-xl mx-auto">
+            <AlertTriangle size={28} className="text-amber-400 mx-auto mb-3" />
+            <h3 className="text-lg font-semibold text-white mb-2">
+              No motorcycles match your selection
+            </h3>
+            <p className="text-sm text-stone-400 mb-6">
+              All bikes in this category are reserved for the selected dates. Try adjusting your travel window or viewing the full fleet.
             </p>
             <button
+              type="button"
               onClick={() => {
                 if (filterActive && onClearFilter) onClearFilter();
                 setActiveCategory('All');
               }}
-              className="bg-oxide hover:bg-stone-800 text-white font-bold text-xs uppercase tracking-wider py-2.5 px-6 rounded-none transition-colors border-2 border-stone-950 shadow-[4px_4px_0px_#1C1D1F] cursor-pointer"
+              className="bg-oxide hover:bg-oxide-dark text-white font-semibold text-xs py-2.5 px-5 transition-colors cursor-pointer min-h-[44px]"
             >
-              Show All Rigs
+              Show Full Fleet
             </button>
           </div>
         ) : (
-          /* Inventory Layout Grid with soft beautiful modern shadows */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <AnimatePresence>
-              {filteredByCategory.map((bike, index) => (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
-                  key={bike.id}
-                  className="bg-stone-950 border-2 border-stone-850 rounded-none overflow-hidden flex flex-col justify-between hover:border-stone-700 transition-colors group shadow-[6px_6px_0px_#1C1D1F]"
-                >
-                  {/* Product Visual wrapper */}
-                  <div className="relative h-60 border-b border-stone-805 bg-stone-950">
-                    <img
-                      src={bike.imageUrl || getVehicleFallbackImage(bike.modelName, bike.name)}
-                      alt={`${bike.name} (${bike.modelName}) - Premium Adventure Motorcycle Rental in Guwahati, Northeast India`}
-                      loading="lazy"
-                      className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity duration-300 filter grayscale-[25%] group-hover:grayscale-0"
-                      referrerPolicy="no-referrer"
-                    />
-                    
-                    {/* Status Stickers */}
-                    <span className="absolute top-3 left-3 bg-stone-950 text-stone-100 text-[10px] font-bold tracking-wider font-sans py-1 px-3 rounded-none border border-oxide max-w-[190px] truncate uppercase">
-                      {bike.modelName}
-                    </span>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredByCategory.map((bike) => (
+              <article
+                key={bike.id}
+                className="bg-[#1C1E20] border border-stone-800 flex flex-col justify-between hover:border-stone-600 transition-colors group"
+              >
+                {/* Clean Uncluttered Photo */}
+                <div className="relative aspect-[4/3] border-b border-stone-800 bg-stone-950 overflow-hidden">
+                  <img
+                    src={bike.imageUrl || getVehicleFallbackImage(bike.modelName, bike.name)}
+                    alt={`${bike.name} (${bike.modelName}) motorcycle for rent in Guwahati`}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
 
-                    <span className="absolute bottom-3 right-3 bg-stone-900/90 text-stone-300 text-[9px] font-mono tracking-widest py-1 px-2 rounded-none border border-stone-700/50">
-                      ID: {bike.id.toUpperCase()}
-                    </span>
+                {/* Vehicle Header & Specifications */}
+                <div className="p-6 flex-grow flex flex-col">
+                  <div className="flex items-center gap-2 text-xs text-stone-400 mb-1.5">
+                    <span className="text-oxide-light font-medium">{bike.modelName}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums font-mono">{bike.groundClearance} mm clearance</span>
                   </div>
 
-                  {/* Technical Specifications Block */}
-                  <div className="p-6 flex-grow flex flex-col justify-between">
-                    <div>
-                      <h3 className="text-xl font-bold font-sans tracking-tight text-white uppercase mb-4">
-                        {bike.name}
-                      </h3>
-                      
-                      {/* Specifications list */}
-                      <div className="border border-stone-800 p-4 bg-stone-900/50 rounded-none font-sans text-xs space-y-2.5 mb-5 font-medium">
-                        <div className="flex justify-between border-b border-stone-800 pb-2">
-                          <span className="text-stone-400 font-bold">Ground Clearance:</span>
-                          <span className="font-bold text-white">{bike.groundClearance} mm</span>
-                        </div>
-                        
-                        <div className="flex flex-col border-b border-stone-800 pb-2 text-left">
-                          <span className="text-stone-400 font-bold">Engine/Torque Tuning:</span>
-                          <span className="font-bold text-oxide mt-0.5">{bike.torqueRating}</span>
-                        </div>
+                  <h3 className="text-xl font-bold text-white tracking-tight mb-5">
+                    {bike.name}
+                  </h3>
 
-                        <div className="flex flex-col text-left">
-                          <span className="text-stone-400 font-bold">Guard Rigging:</span>
-                          <span className="text-stone-300 mt-0.5 leading-tight font-semibold">{bike.crashGuardSetup}</span>
-                        </div>
-                      </div>
+                  {/* Hairline Key-Value Spec Rows (No nested boxes) */}
+                  <dl className="border-t border-stone-800 text-xs divide-y divide-stone-800/80 mb-6">
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-stone-400 shrink-0">Engine Tuning</dt>
+                      <dd className="text-stone-200 font-medium text-right">{bike.torqueRating}</dd>
                     </div>
-
-                    {/* Calendar details if blocked dates exist */}
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-stone-400 shrink-0">Protection</dt>
+                      <dd className="text-stone-300 text-right line-clamp-2">{bike.crashGuardSetup}</dd>
+                    </div>
                     {bike.blockedDates.length > 0 && (
-                      <div className="text-[10px] font-sans bg-stone-900/80 border border-stone-800 text-stone-400 p-3 rounded-none mb-4 flex items-start gap-2.5">
-                        <CalendarRange size={14} className="shrink-0 text-oxide mt-0.5" />
-                        <div>
-                          <span className="font-bold text-stone-200 block uppercase tracking-wider">Booked Timelines:</span>
-                          <p className="mt-0.5 leading-normal">
-                            Unavailable on: {bike.blockedDates.slice(0, 4).join(', ')} 
-                            {bike.blockedDates.length > 4 ? ` (+${bike.blockedDates.length - 4} more)` : ''}.
-                          </p>
-                        </div>
+                      <div className="py-2.5 flex justify-between gap-4">
+                        <dt className="text-stone-400 shrink-0">Reserved Dates</dt>
+                        <dd className="text-stone-300 font-mono tabular-nums text-right">
+                          {bike.blockedDates.slice(0, 2).join(', ')}
+                          {bike.blockedDates.length > 2 ? ` +${bike.blockedDates.length - 2}` : ''}
+                        </dd>
                       </div>
                     )}
-                  </div>
+                  </dl>
 
-                  {/* Booking actions footer */}
-                  <div className="p-6 pt-0 border-t border-stone-850/40 bg-stone-900/20 flex flex-wrap items-center justify-between gap-4 font-sans justify-items-stretch">
+                  {/* Pricing & Actions Footer */}
+                  <div className="mt-auto pt-4 border-t border-stone-800 flex items-center justify-between gap-3">
                     <div>
-                      <span className="text-[10px] text-stone-400 uppercase block tracking-wider font-bold text-left">Standard Base Rate</span>
-                      <span className="text-xl font-bold text-oxide leading-none mt-1 inline-block">
-                        ₹{bike.dailyRate.toLocaleString('en-IN')}<span className="text-xs text-stone-400 font-medium">/day</span>
+                      <span className="text-[11px] text-stone-400 block">Daily Rate</span>
+                      <span className="text-xl font-bold text-white font-mono tabular-nums">
+                        ₹{bike.dailyRate.toLocaleString('en-IN')}
+                        <span className="text-xs font-sans font-normal text-stone-400"> / day</span>
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
+                        type="button"
                         onClick={() => setSelectedDetailBike(bike)}
-                        className="bg-stone-800 text-stone-100 hover:bg-stone-700 border-2 border-stone-700 hover:border-stone-600 transition-all font-bold text-xs uppercase px-3 py-2.5 rounded-none cursor-pointer flex items-center gap-1 min-h-[44px]"
+                        className="bg-transparent text-stone-200 hover:text-white border border-stone-700 hover:border-stone-500 transition-colors font-semibold text-xs px-3 py-2.5 cursor-pointer flex items-center gap-1.5 min-h-[40px] whitespace-nowrap"
                       >
                         <Info size={14} />
-                        Details
+                        Specs
                       </button>
                       <button
+                        type="button"
                         onClick={() => onBookVehicle(bike)}
-                        className="bg-oxide text-white hover:bg-stone-100 hover:text-stone-900 border-2 border-stone-900 shadow-[3px_3px_0px_#1C1D1F] transition-all font-bold text-xs uppercase px-4 py-2.5 rounded-none cursor-pointer min-h-[44px]"
+                        className="bg-oxide text-white hover:bg-oxide-dark transition-colors font-semibold text-xs px-4 py-2.5 cursor-pointer min-h-[40px] whitespace-nowrap"
                       >
                         Reserve
                       </button>
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
+                </div>
+              </article>
+            ))}
           </div>
         )}
       </div>
 
-      {/* Bike Details Popup/Modal */}
+      {/* Motorcycle Specification Modal */}
       {selectedDetailBike && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm transition-all" id="bike-detail-popup">
-          <div className="bg-[#F1EDE6] text-[#1C1D1F] border-4 border-stone-950 shadow-[8px_8px_0px_#1C1D1F] w-full max-w-2xl overflow-hidden rounded-none flex flex-col font-sans">
-            
-            {/* Header Block with exact title and close button */}
-            <div className="bg-stone-900 text-stone-100 p-5 flex justify-between items-center border-b-2 border-stone-950">
-              <div className="flex items-center gap-2">
-                <Info size={18} className="text-oxide" />
-                <h3 className="font-display font-bold uppercase text-lg tracking-wider text-white">
-                  Mechanical Profile Report
-                </h3>
-              </div>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80"
+          id="bike-detail-popup"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bike-detail-title"
+        >
+          <div className="bg-[#F4F1EA] text-[#141516] border border-stone-900 w-full max-w-2xl overflow-hidden flex flex-col font-sans">
+            <div className="bg-[#141516] text-stone-100 px-6 py-4 flex justify-between items-center border-b border-stone-800">
+              <h3 id="bike-detail-title" className="font-display font-bold uppercase text-xl tracking-wide text-white">
+                {selectedDetailBike.name}
+              </h3>
               <button
+                type="button"
                 onClick={() => setSelectedDetailBike(null)}
-                className="text-stone-400 hover:text-oxide p-2 rounded-none transition-colors cursor-pointer min-h-[44px] flex items-center justify-center"
-                aria-label="Close details"
+                className="text-stone-400 hover:text-white p-2 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                aria-label="Close specifications"
               >
                 <X size={20} />
               </button>
             </div>
 
-            {/* Scrollable specs sheet content */}
-            <div className="p-6 overflow-y-auto max-h-[70vh] space-y-6">
+            <div className="p-6 overflow-y-auto max-h-[75vh] space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                
-                {/* Image Section */}
-                <div className="border-2 border-stone-950 bg-stone-900 aspect-video md:aspect-square overflow-hidden relative shadow-[4px_4px_0px_#1C1D1F]">
+                <div className="border border-stone-300 bg-stone-900 aspect-[4/3] overflow-hidden">
                   <img
-                    src={selectedDetailBike.imageUrl || getVehicleFallbackImage(selectedDetailBike.modelName, selectedDetailBike.name)}
-                    alt={`${selectedDetailBike.name} - ${selectedDetailBike.modelName} Touring Rig specifications and details`}
-                    loading="lazy"
-                    className="w-full h-full object-cover filter brightness-95"
+                    src={
+                      selectedDetailBike.imageUrl ||
+                      getVehicleFallbackImage(selectedDetailBike.modelName, selectedDetailBike.name)
+                    }
+                    alt={`${selectedDetailBike.name} (${selectedDetailBike.modelName})`}
+                    className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute bottom-3 left-3 bg-oxide text-white font-mono text-[9px] uppercase px-2 py-0.5 font-bold">
-                    Rig ID: {selectedDetailBike.id.toUpperCase()}
-                  </div>
                 </div>
 
-                {/* Specs summary list */}
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[10px] font-mono font-bold tracking-wider text-stone-500 uppercase">
-                      Fleet Classification
-                    </span>
-                    <h4 className="text-xl md:text-2xl font-bold font-sans tracking-tight text-stone-900 uppercase">
-                      {selectedDetailBike.name}
-                    </h4>
-                    <p className="text-xs text-oxide font-bold uppercase mt-1">
-                      Category model: {selectedDetailBike.modelName}
+                <div>
+                  <p className="text-xs font-semibold text-oxide uppercase tracking-wider mb-1">
+                    {selectedDetailBike.modelName}
+                  </p>
+                  <p className="text-2xl font-bold font-mono tabular-nums text-stone-900 mb-4">
+                    ₹{selectedDetailBike.dailyRate.toLocaleString('en-IN')}
+                    <span className="text-xs font-sans font-normal text-stone-600"> / day</span>
+                  </p>
+
+                  <dl className="border-t border-stone-300 divide-y divide-stone-300 text-xs">
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-stone-600">Ground Clearance</dt>
+                      <dd className="font-mono font-semibold text-stone-900 tabular-nums">
+                        {selectedDetailBike.groundClearance} mm
+                      </dd>
+                    </div>
+                    <div className="py-2.5 flex flex-col gap-1">
+                      <dt className="text-stone-600">Torque & Engine Tuning</dt>
+                      <dd className="font-semibold text-stone-900">{selectedDetailBike.torqueRating}</dd>
+                    </div>
+                    <div className="py-2.5 flex flex-col gap-1">
+                      <dt className="text-stone-600">Guard & Protection Setup</dt>
+                      <dd className="font-medium text-stone-800">{selectedDetailBike.crashGuardSetup}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+
+              <div className="border-t border-stone-300 pt-5">
+                <h4 className="text-xs font-semibold text-stone-900 uppercase tracking-wider mb-4">
+                  Included Touring Equipment
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-xs">
+                  <div className="border-t border-stone-300 pt-3">
+                    <strong className="text-stone-900 font-semibold block mb-1">Dual-Sport Tires</strong>
+                    <p className="text-stone-600 leading-relaxed">
+                      Tread compounds suited for river crossings, loose mountain gravel, and wet hill tarmac.
                     </p>
                   </div>
-
-                  <div className="border border-stone-300 p-4 bg-white/70 space-y-3 font-sans text-xs">
-                    <div className="flex justify-between border-b border-stone-200 pb-2 font-medium">
-                      <span className="text-stone-550 font-bold">Ground Clearance</span>
-                      <strong className="text-stone-900 font-bold">{selectedDetailBike.groundClearance} mm</strong>
-                    </div>
-                    <div className="flex justify-between border-b border-stone-200 pb-2 font-medium">
-                      <span className="text-stone-550 font-bold">Base Rate</span>
-                      <strong className="text-oxide font-bold text-sm">₹{selectedDetailBike.dailyRate.toLocaleString('en-IN')} / day</strong>
-                    </div>
-                    <div className="flex flex-col border-b border-stone-200 pb-2 text-left">
-                      <span className="text-stone-550 font-bold">Torque & Engine Tuning</span>
-                      <strong className="text-stone-900 font-semibold mt-0.5 leading-snug">{selectedDetailBike.torqueRating}</strong>
-                    </div>
-                    <div className="flex flex-col text-left">
-                      <span className="text-stone-550 font-bold">Perimeter Guards Setup</span>
-                      <span className="text-stone-800 leading-normal font-semibold mt-0.5">{selectedDetailBike.crashGuardSetup}</span>
-                    </div>
+                  <div className="border-t border-stone-300 pt-3">
+                    <strong className="text-stone-900 font-semibold block mb-1">Waterproof Saddle Carriers</strong>
+                    <p className="text-stone-600 leading-relaxed">
+                      Reinforced rear pannier mounts and waterproof luggage straps fitted before pickup.
+                    </p>
                   </div>
-                </div>
-
-              </div>
-
-              {/* Advanced Technical details list to prevent empty/underwhelming details popup */}
-              <div className="border-t-2 border-stone-400/40 pt-4 space-y-4 font-sans text-left">
-                <h5 className="text-xs font-bold text-stone-900 uppercase tracking-widest">
-                  🛡️ Tactical Equipment Summary
-                </h5>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-normal">
-                  <div className="bg-white/60 p-3 border-l-2 border-oxide font-medium text-stone-750">
-                    <strong className="text-stone-900 font-bold block mb-1">Dual-Sport Tires</strong>
-                    Optimized for deep mud river crossing, high-friction loose mud gravel, and slippery wet mountain slates.
+                  <div className="border-t border-stone-300 pt-3">
+                    <strong className="text-stone-900 font-semibold block mb-1">Long-Travel Suspension</strong>
+                    <p className="text-stone-600 leading-relaxed">
+                      Preload tuned for loaded overland travel across Meghalaya and Arunachal passes.
+                    </p>
                   </div>
-                  <div className="bg-white/60 p-3 border-l-2 border-oxide font-medium text-stone-750">
-                    <strong className="text-stone-900 font-bold block mb-1">Adventure Saddle Bags</strong>
-                    Full waterproof high-durability rear luggage saddle bag carriers pre-fitted for high-altitude survival.
-                  </div>
-                  <div className="bg-white/60 p-3 border-l-2 border-oxide font-medium text-stone-750">
-                    <strong className="text-stone-900 font-bold block mb-1">Long-Stroke Suspension</strong>
-                    Specifically pre-tuned for Guwahati - Cherrapunji route terrain & heavy utility carrying capacities.
-                  </div>
-                  <div className="bg-white/60 p-3 border-l-2 border-oxide font-medium text-stone-750">
-                    <strong className="text-stone-900 font-bold block mb-1">Tactical Security Sump</strong>
-                    Custom protective aluminum shield lining the crankcase to protect from flying sharp stones and debris.
+                  <div className="border-t border-stone-300 pt-3">
+                    <strong className="text-stone-900 font-semibold block mb-1">Field Repair Kit</strong>
+                    <p className="text-stone-600 leading-relaxed">
+                      Includes spare inner tubes, tire levers, basic toolkit, and a full-face helmet.
+                    </p>
                   </div>
                 </div>
               </div>
-
-              {/* Status block and warning checks */}
-              <div className="bg-stone-900/10 border-2 border-stone-900 p-4 text-xs font-medium text-stone-775 flex items-start gap-2.5">
-                <Gauge size={16} className="text-stone-800 shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-stone-900 block font-bold mb-0.5 uppercase tracking-wide">Ready for Active Deployment</strong>
-                  This motorcycle has passed our 48-point mechanical inspection block and is pre-certified for Himalayan passes up to 13,700 ft. Included with full toolkits, high-altitude spare tubes, and tire iron mounts.
-                </div>
-              </div>
-
             </div>
 
-            {/* Close / Action footer button */}
-            <div className="p-4 bg-stone-150 border-t-2 border-stone-300 flex justify-end gap-3">
+            <div className="px-6 py-4 bg-stone-200/70 border-t border-stone-300 flex justify-end gap-3">
               <button
+                type="button"
                 onClick={() => setSelectedDetailBike(null)}
-                className="bg-stone-800 text-stone-100 hover:bg-stone-900 transition-colors font-bold text-xs uppercase px-5 py-3 rounded-none border-2 border-stone-800 cursor-pointer min-h-[44px]"
+                className="bg-transparent text-stone-800 hover:text-stone-950 border border-stone-400 hover:border-stone-900 transition-colors font-semibold text-xs px-5 py-2.5 cursor-pointer min-h-[44px]"
               >
-                Close Report
+                Close
               </button>
               <button
+                type="button"
                 onClick={() => {
                   onBookVehicle(selectedDetailBike);
                   setSelectedDetailBike(null);
                 }}
-                className="bg-oxide text-white hover:bg-stone-100 hover:text-stone-900 border-2 border-stone-900 shadow-[3px_3px_0px_#1C1D1F] transition-all font-bold text-xs uppercase px-5 py-3 rounded-none cursor-pointer min-h-[44px]"
+                className="bg-oxide text-white hover:bg-oxide-dark transition-colors font-semibold text-xs px-5 py-2.5 cursor-pointer min-h-[44px]"
               >
-                Book This Rig
+                Reserve This Bike
               </button>
             </div>
-
           </div>
         </div>
       )}

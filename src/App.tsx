@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Compass, ShieldCheck, Mail, Map, Users, AlertCircle, Terminal, HelpCircle, Triangle, ChevronDown, CheckSquare, Calendar, PhoneCall, ArrowDown } from 'lucide-react';
+import { Calendar, AlertCircle } from 'lucide-react';
 import { auth, triggerGoogleLogin, isFirebaseReal } from './lib/firebase.ts';
 import { Vehicle, Booking, JournalEntry, RiderLog, Itinerary } from './types.ts';
 import { HERO_IMAGE } from './constants.ts';
 
-// Dynamic subcomponents imports
 import Header from './components/Header.tsx';
 import StatsArmor from './components/StatsArmor.tsx';
 import FleetGrid from './components/FleetGrid.tsx';
@@ -25,28 +24,24 @@ export default function App() {
   const [logs, setLogs] = useState<RiderLog[]>([]);
   const [itineraries, setItineraries] = useState<Itinerary[]>([]);
 
-  // Layout View State
   const [activeView, setView] = useState<'client' | 'admin'>('client');
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [selectedItinerary, setSelectedItinerary] = useState<Itinerary | null>(null);
   const [isVerifyOpen, setIsVerifyOpen] = useState<boolean>(false);
 
-  // Travel Date Filters State
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
   const [filterActive, setFilterActive] = useState<boolean>(false);
-  
-  // Hero auto-suggest state
+  const [plannerError, setPlannerError] = useState<string>('');
+
   const [suggestedItin, setSuggestedItin] = useState<Partial<Itinerary> | null>(null);
   const [suggestingItin, setSuggestingItin] = useState(false);
 
-  // Filtered vehicles based on selected dates
   const filteredVehicles = React.useMemo(() => {
     if (!filterActive || !startDate || !endDate) {
       return vehicles;
     }
-    
-    // Generate ISO formatted dates in search range (inclusive)
+
     const getDatesInRange = (startStr: string, endStr: string): string[] => {
       const datesList: string[] = [];
       const start = new Date(startStr);
@@ -65,22 +60,20 @@ export default function App() {
     const requestedDates = getDatesInRange(startDate, endDate);
     if (requestedDates.length === 0) return vehicles;
 
-    // A vehicle is available if NONE of the requested dates are in its blockedDates lists
-    return vehicles.filter(vehicle => {
+    return vehicles.filter((vehicle) => {
       const blocked = vehicle.blockedDates || [];
-      return !requestedDates.some(reqDate => blocked.includes(reqDate));
+      return !requestedDates.some((reqDate) => blocked.includes(reqDate));
     });
   }, [vehicles, startDate, endDate, filterActive]);
 
-  // Load initial backend database states
   const reloadData = async () => {
     try {
       const [vRes, bRes, rRes, lRes, iRes] = await Promise.all([
-        fetch('/api/vehicles').then(r => r.json()),
-        fetch('/api/bookings').then(r => r.json()),
-        fetch('/api/journals').then(r => r.json()),
-        fetch('/api/rider_logs').then(r => r.json()),
-        fetch('/api/itineraries').then(r => r.json())
+        fetch('/api/vehicles').then((r) => r.json()),
+        fetch('/api/bookings').then((r) => r.json()),
+        fetch('/api/journals').then((r) => r.json()),
+        fetch('/api/rider_logs').then((r) => r.json()),
+        fetch('/api/itineraries').then((r) => r.json()),
       ]);
 
       setVehicles(vRes);
@@ -89,19 +82,17 @@ export default function App() {
       setLogs(lRes);
       setItineraries(iRes);
     } catch (err) {
-      console.error("[RideHard App] Failure fetching backend manifests:", err);
+      console.error('[RideHard App] Failure fetching backend manifests:', err);
     }
   };
 
   useEffect(() => {
     reloadData();
 
-    // Listen to actual Firebase Auth changes if configured
     if (isFirebaseReal && auth) {
       return auth.onAuthStateChanged((user: any) => {
         if (user) {
           setCurrentUser(user);
-          // Auto-direct to Admin screen if they are the special bootstrapped admin
           if (user.email === 'kumaranshivam57@gmail.com') {
             setView('admin');
           }
@@ -113,20 +104,20 @@ export default function App() {
     }
   }, []);
 
-  // Dynamic SEO Metadata management
   useEffect(() => {
     let title = 'RideHard | Motorcycle Rentals & Adventure Tours in Northeast India';
-    let description = 'Rent premium Royal Enfield Himalayans & rugged off-road machines. Expert multi-terrain mountain expeditions across Guwahati, Tawang, Meghalaya, and Arunachal Pradesh with RideHard.';
-    
+    let description =
+      'Rent Royal Enfield Himalayans and rugged off-road motorcycles in Guwahati for Tawang, Meghalaya, and Arunachal Pradesh overland tours.';
+
     if (activeView === 'admin') {
-      title = 'Operation Control Room | RideHard Expeditions';
-      description = 'Secure admin log panel, fleet operational status updates, booking locks, and scout report management console.';
+      title = 'Fleet & Bookings Manager | RideHard';
+      description = 'Manage rental inventory, reservations, and journal guides.';
     } else if (selectedVehicle) {
       title = `Rent ${selectedVehicle.name} in Guwahati | RideHard Fleet`;
-      description = `Book the rugged ${selectedVehicle.name} (${selectedVehicle.modelName}) with custom crash guards, ${selectedVehicle.groundClearance}mm ground clearance, and ${selectedVehicle.torqueRating}. Best for extreme Northeast India routes.`;
+      description = `Book the ${selectedVehicle.name} (${selectedVehicle.modelName}) with ${selectedVehicle.groundClearance}mm ground clearance and ${selectedVehicle.torqueRating}.`;
     } else if (selectedItinerary) {
-      title = `${selectedItinerary.title} - Northeast Overland Expedition | RideHard`;
-      description = `Scout report & complete high-altitude road maps for ${selectedItinerary.title} itinerary. Experience ${selectedItinerary.days} of supreme off-road expedition adventures.`;
+      title = `${selectedItinerary.title} | RideHard Expeditions`;
+      description = `Route brief and terrain notes for ${selectedItinerary.title} (${selectedItinerary.days}).`;
     }
 
     document.title = title;
@@ -136,19 +127,17 @@ export default function App() {
     }
   }, [activeView, selectedVehicle, selectedItinerary]);
 
-  // Secure / Auth flow triggers
   const handleLogin = async () => {
     try {
       const user = await triggerGoogleLogin();
       if (user) {
         setCurrentUser(user);
-        // Alert if administrator email detected
         if (user.email === 'kumaranshivam57@gmail.com') {
           setView('admin');
         }
       }
     } catch (err) {
-      console.error("Popup authenticated signature failed:", err);
+      console.error('Sign in failed:', err);
     }
   };
 
@@ -160,17 +149,16 @@ export default function App() {
     setView('client');
   };
 
-  // POST: Create checkout booking
   const handleBookingSubmit = async (bookingData: Partial<Booking>): Promise<Booking | null> => {
     try {
       const res = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookingData)
+        body: JSON.stringify(bookingData),
       });
       if (res.ok) {
         const newBooking = await res.json();
-        reloadData(); // refresh local inventory arrays to log dates
+        reloadData();
         return newBooking;
       }
       return null;
@@ -180,13 +168,12 @@ export default function App() {
     }
   };
 
-  // POST: Add new motorcycle to system fleet (Admin)
   const handleAddVehicle = async (bikeData: Partial<Vehicle>): Promise<Vehicle | null> => {
     try {
       const res = await fetch('/api/vehicles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bikeData)
+        body: JSON.stringify(bikeData),
       });
       if (res.ok) {
         const added = await res.json();
@@ -200,13 +187,12 @@ export default function App() {
     }
   };
 
-  // PUT: Update motorcycle specifications / statuses (Admin)
   const handleUpdateVehicle = async (id: string, updates: Partial<Vehicle>): Promise<Vehicle | null> => {
     try {
       const res = await fetch(`/api/vehicles/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates)
+        body: JSON.stringify(updates),
       });
       if (res.ok) {
         const updated = await res.json();
@@ -220,13 +206,12 @@ export default function App() {
     }
   };
 
-  // POST: Publish Adventure Journal entry in CMS (Admin)
   const handleAddReport = async (reportData: Partial<JournalEntry>): Promise<JournalEntry | null> => {
     try {
       const res = await fetch('/api/journals', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reportData)
+        body: JSON.stringify(reportData),
       });
       if (res.ok) {
         const added = await res.json();
@@ -240,17 +225,16 @@ export default function App() {
     }
   };
 
-  // POST: Double Booking Lock & verification dispatches (Admin)
   const handleConfirmBooking = async (bookingId: string): Promise<any> => {
     try {
       const res = await fetch('/api/admin/confirm-booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bookingId })
+        body: JSON.stringify({ bookingId }),
       });
       if (res.ok) {
         const data = await res.json();
-        reloadData(); // reload fresh blockedDates and statuses
+        reloadData();
         return data;
       }
       return null;
@@ -260,13 +244,12 @@ export default function App() {
     }
   };
 
-  // POST: Add review testimonial (Client)
   const handleAddRiderLog = async (logData: Partial<RiderLog>): Promise<RiderLog | null> => {
     try {
       const res = await fetch('/api/rider_logs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(logData)
+        body: JSON.stringify(logData),
       });
       if (res.ok) {
         const added = await res.json();
@@ -281,39 +264,39 @@ export default function App() {
   };
 
   const handleGenerateItinerary = async (destination: string, days: number): Promise<any> => {
-     try {
-       const res = await fetch('/api/gemini/generate-itinerary', {
-         method: 'POST',
-         headers: { 'Content-Type': 'application/json' },
-         body: JSON.stringify({ destination, days })
-       });
-       if (res.ok) {
-          return await res.json();
-       }
-       return null;
-     } catch(err) {
-       console.error(err);
-       return null;
-     }
+    try {
+      const res = await fetch('/api/gemini/generate-itinerary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ destination, days }),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+      return null;
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
   };
 
   const handleSaveItinerary = async (itinData: Partial<Itinerary>): Promise<Itinerary | null> => {
-     try {
-       const res = await fetch('/api/itineraries', {
-         method: 'POST',
-         headers: { 'Content-Type': 'application/json' },
-         body: JSON.stringify(itinData)
-       });
-       if (res.ok) {
-          const added = await res.json();
-          reloadData();
-          return added;
-       }
-       return null;
-     } catch(err) {
-       console.error(err);
-       return null;
-     }
+    try {
+      const res = await fetch('/api/itineraries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(itinData),
+      });
+      if (res.ok) {
+        const added = await res.json();
+        reloadData();
+        return added;
+      }
+      return null;
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
   };
 
   const calculateDays = (start: string, end: string) => {
@@ -325,30 +308,30 @@ export default function App() {
 
   const triggerAutoSuggestRoute = async () => {
     if (!startDate || !endDate) return;
+    setPlannerError('');
     setSuggestingItin(true);
     setSuggestedItin(null);
     const days = calculateDays(startDate, endDate);
-    
-    // Quick destination string generic for Northeast
-    const dest = "Northeast India (Arunachal/Meghalaya)";
+
+    const dest = 'Northeast India (Arunachal/Meghalaya)';
     try {
-       const res = await handleGenerateItinerary(dest, days);
-       if (res) {
-          setSuggestedItin(res);
-       }
+      const res = await handleGenerateItinerary(dest, days);
+      if (res) {
+        setSuggestedItin(res);
+      }
     } catch (err) {
-       console.error(err);
+      console.error(err);
+      setPlannerError('Could not draft an itinerary right now. Please try again.');
     } finally {
-       setSuggestingItin(false);
+      setSuggestingItin(false);
     }
   };
 
-  // POST: Reset & Seed premium demo fleet with high-quality bikes (Admin/Demo trigger)
   const handlePopulateDemo = async (): Promise<boolean> => {
     try {
       const res = await fetch('/api/admin/populate-demo', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
       if (res.ok) {
         await reloadData();
@@ -362,9 +345,10 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#E2DFD9] text-[#1C1D1F] flex flex-col font-sans w-full max-w-[100vw] overflow-x-hidden" id="app-viewport">
-      
-      {/* Heavy Brutallist Header Nav */}
+    <div
+      className="min-h-screen bg-[#F4F1EA] text-[#141516] flex flex-col font-sans w-full max-w-[100vw] overflow-x-hidden"
+      id="app-viewport"
+    >
       <Header
         currentUser={currentUser}
         onLogin={handleLogin}
@@ -374,56 +358,6 @@ export default function App() {
         onVerifyBooking={() => setIsVerifyOpen(true)}
       />
 
-      {/* Breadcrumb Trail on Small Screens for Quick Navigation */}
-      <div className="w-full bg-[#1C1D1F] text-stone-300 font-sans px-4 py-2.5 text-[11px] border-b border-stone-950 flex md:hidden items-center gap-1.5 overflow-x-auto whitespace-nowrap select-none">
-        <button 
-          onClick={() => {
-            setView('client');
-            setSelectedVehicle(null);
-            setSelectedItinerary(null);
-          }}
-          className="hover:text-oxide font-bold uppercase transition-colors cursor-pointer"
-        >
-          RIDEHARD
-        </button>
-        <span className="text-stone-600 font-bold">/</span>
-        
-        {activeView === 'admin' ? (
-          <span className="text-oxide font-bold uppercase">OPERATION CONTROL</span>
-        ) : selectedVehicle ? (
-          <>
-            <button 
-              onClick={() => {
-                setSelectedVehicle(null);
-                setSelectedItinerary(null);
-              }}
-              className="hover:text-oxide transition-colors cursor-pointer uppercase font-semibold"
-            >
-              EXPLORER
-            </button>
-            <span className="text-stone-600 font-bold">/</span>
-            <span className="text-oxide font-bold uppercase truncate max-w-[120px]">{selectedVehicle.name}</span>
-          </>
-        ) : selectedItinerary ? (
-          <>
-            <button 
-              onClick={() => {
-                setSelectedVehicle(null);
-                setSelectedItinerary(null);
-              }}
-              className="hover:text-oxide transition-colors cursor-pointer uppercase font-semibold"
-            >
-              EXPLORER
-            </button>
-            <span className="text-stone-600 font-bold">/</span>
-            <span className="text-oxide font-bold uppercase truncate max-w-[120px]">{selectedItinerary.title}</span>
-          </>
-        ) : (
-          <span className="text-stone-400 font-bold uppercase">EXPLORER PORTAL</span>
-        )}
-      </div>
-
-      {/* ADMIN CONTEXT DISPLAY VIEW */}
       {activeView === 'admin' ? (
         <AdminPanel
           vehicles={vehicles}
@@ -439,226 +373,250 @@ export default function App() {
           onSaveItinerary={handleSaveItinerary}
         />
       ) : (
-        /* CLIENT DISPATCHED VIEW */
         <main className="flex-grow">
-          
-          {/* Elegant Cozy Adventure Tour Operator HERO SECTION */}
-          <section className="relative w-full overflow-hidden bg-stone-900 text-[#E2DFD9] border-b-4 border-stone-950 flex flex-col justify-center min-h-[80vh] py-16 animate-none" id="tour-hero-header">
-            {/* Massive grayscale river splasher photo */}
+          {/* Hero Section */}
+          <section
+            className="relative w-full overflow-hidden bg-[#141516] text-stone-100 border-b border-stone-800 flex flex-col justify-center min-h-[76vh] py-20"
+            id="tour-hero-header"
+          >
             <div className="absolute inset-0 w-full h-full z-0">
               <img
                 src={HERO_IMAGE}
-                alt="Northeast India Motorcycle Overland Expedition - RideHard Adventure Tour Operator"
-                className="w-full h-full object-cover opacity-60 filter brightness-95 object-center"
+                alt="Motorcyclist crossing a Himalayan river in Northeast India"
+                className="w-full h-full object-cover object-center"
                 referrerPolicy="no-referrer"
               />
-              {/* Visual contrast darkening layers */}
-              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-black/40 to-black/30" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#141516]/90 via-[#141516]/65 to-[#141516]/30" />
             </div>
 
-            {/* Authentic Human-written copy (Transparent Background) */}
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center text-left py-12">
-               <div className="space-y-6 max-w-3xl drop-shadow-lg">
-                  <span className="bg-oxide text-stone-100 font-bold text-[11px] md:text-xs tracking-wider uppercase py-1.5 px-4 rounded-none inline-block border border-oxide/50">
-                    🌲 ALL-TERRAIN HIMALAYAN OFF-ROAD EXPEDITIONS
-                  </span>
-                  
-                  <h1 className="font-bold tracking-wide uppercase text-white font-display leading-none" style={{ fontSize: 'clamp(44px, 8vw, 84px)' }}>
-                    DISCOVER THE <br />
-                    <span className="text-oxide">NORTHEAST</span>
-                  </h1>
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="max-w-2xl space-y-5">
+                <p className="text-xs font-medium tracking-wider uppercase text-oxide-light">
+                  Guwahati · Shillong · Ziro · Tawang
+                </p>
 
-                  <p className="text-sm md:text-base text-stone-200 leading-relaxed font-sans font-medium drop-shadow-md max-w-2xl">
-                    RideHard is your premier heavy-duty, off-road adventure tour operator in Northeast India. We provide rugged Royal Enfield and specialized all-terrain machines optimized for extreme routes, high-altitude mountain passes, and raw off-grid touring.
-                  </p>
+                <h1
+                  className="font-bold tracking-tight uppercase text-white font-display leading-[0.95]"
+                  style={{ fontSize: 'clamp(2.75rem, 6vw, 4.75rem)' }}
+                >
+                  Ride the High Passes of Northeast India
+                </h1>
 
-                  <div className="pt-4">
-                    <button
-                      onClick={() => {
-                        const el = document.getElementById('plan-touring-window');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="bg-oxide text-white hover:bg-white hover:text-stone-900 transition-colors py-3.5 px-8 rounded-none font-bold text-xs uppercase tracking-wider cursor-pointer border-2 border-transparent hover:border-stone-950 shadow-[4px_4px_0px_#1C1D1F] inline-flex items-center gap-2 min-h-[48px]"
-                    >
-                      Book a Motorcycle
-                    </button>
-                  </div>
+                <p className="text-base text-stone-200 leading-relaxed font-sans max-w-xl">
+                  Expedition-prepped Royal Enfield motorcycles for self-guided and supported overland circuits out of Guwahati—complete with border permits and altitude tuning.
+                </p>
+
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById('plan-touring-window');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="bg-oxide text-white hover:bg-oxide-dark transition-colors py-3.5 px-7 font-semibold text-xs uppercase tracking-wider cursor-pointer inline-flex items-center min-h-[48px]"
+                  >
+                    Check Availability
+                  </button>
                 </div>
-            </div>
-            
-            {/* Cozy Mountain Weather bulletin */}
-            <div className="absolute bottom-0 w-full z-10 bg-stone-950/80 border-t border-stone-850 px-6 py-3 flex flex-wrap justify-between items-center text-[11px] text-stone-400 gap-4 backdrop-blur-md hidden lg:flex">
-              <div className="flex items-center gap-1.5 font-sans">
-                <Compass size={13} className="text-oxide" />
-                <span>ROUTE UPDATE: Guwahati – Shillong – Cherrapunji – Ziro – Sela Pass – Tawang Circuit is active & beautifully clear.</span>
-              </div>
-              <div className="hidden md:flex items-center gap-4 font-sans text-stone-500">
-                <span>Altitude coverage up to 13,700 ft</span>
-                <span>Includes helmet, carriers & emergency medical kit</span>
-                <span className="text-emerald-500 font-bold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping" />
-                  Live Support Desk Active
-                </span>
               </div>
             </div>
           </section>
 
-          {/* Dedicated Full Width Plan Your Touring Window Section */}
-          <section id="plan-touring-window" className="w-full bg-[#F1EDE6] text-stone-900 border-b-4 border-stone-950 py-12 px-4 sm:px-6 lg:px-8">
+          {/* Touring Window Planner */}
+          <section
+            id="plan-touring-window"
+            className="w-full bg-[#F4F1EA] text-[#141516] border-b border-stone-300 py-14 px-4 sm:px-6 lg:px-8"
+          >
             <div className="max-w-7xl mx-auto">
-              <div className="flex flex-col md:flex-row md:items-center justify-between border-b-2 border-stone-900 pb-5 mb-8 gap-4">
-                <div>
-                  <h3 className="text-2xl md:text-3xl font-bold font-display text-stone-900 tracking-tight uppercase">
-                    Plan Your Touring Window
-                  </h3>
-                  <p className="text-xs md:text-sm text-stone-605 font-sans font-medium mt-1">
-                    Select your travel window to view available adventure-rigged fleet models.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 bg-stone-950 text-[#E2DFD9] px-3.5 py-1.5 border border-stone-900 text-[10px] font-mono uppercase tracking-wider h-fit">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse animate-none" />
-                  Operator Connected
-                </div>
+              <div className="border-b border-stone-300 pb-5 mb-8">
+                <h2 className="text-2xl md:text-3xl font-bold font-display text-stone-900 tracking-tight uppercase">
+                  Plan Your Travel Dates
+                </h2>
+                <p className="text-sm text-stone-600 font-sans mt-1">
+                  Select your pickup and return dates to check real-time bike availability or draft a route.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-8 bg-white border-4 border-stone-950 p-6 shadow-[6px_6px_0px_#1C1D1F] space-y-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 font-sans">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <div className="lg:col-span-8 bg-white border border-stone-300 p-6 space-y-5 flex flex-col justify-between">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 font-sans">
                     <div>
-                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2 font-sans">
-                        Departure Date
+                      <label
+                        htmlFor="planner-start-date"
+                        className="block text-xs font-semibold text-stone-700 mb-2"
+                      >
+                        Pickup Date
                       </label>
                       <div className="relative">
-                        <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-700" />
+                        <Calendar
+                          size={15}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 pointer-events-none"
+                        />
                         <input
+                          id="planner-start-date"
                           type="date"
                           min="2026-05-25"
                           value={startDate}
                           onChange={(e) => {
                             setStartDate(e.target.value);
                             setFilterActive(true);
+                            setPlannerError('');
                           }}
-                          className="w-full bg-white border-2 border-stone-900 text-stone-900 rounded-none pl-10 pr-3 py-3.5 text-xs font-bold focus:ring-0 outline-none min-h-[44px]"
+                          className="w-full bg-white border border-stone-300 focus:border-stone-900 text-stone-900 pl-10 pr-3 py-2.5 text-xs font-mono outline-none min-h-[44px]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2 font-sans">
+                      <label
+                        htmlFor="planner-end-date"
+                        className="block text-xs font-semibold text-stone-700 mb-2"
+                      >
                         Return Date
                       </label>
                       <div className="relative">
-                        <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-700" />
+                        <Calendar
+                          size={15}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 pointer-events-none"
+                        />
                         <input
+                          id="planner-end-date"
                           type="date"
-                          min={startDate || "2026-05-25"}
+                          min={startDate || '2026-05-25'}
                           value={endDate}
                           onChange={(e) => {
                             setEndDate(e.target.value);
                             setFilterActive(true);
+                            setPlannerError('');
                           }}
-                          className="w-full bg-white border-2 border-stone-900 text-stone-900 rounded-none pl-10 pr-3 py-3.5 text-xs font-bold focus:ring-0 outline-none min-h-[44px]"
+                          className="w-full bg-white border border-stone-300 focus:border-stone-900 text-stone-900 pl-10 pr-3 py-2.5 text-xs font-mono outline-none min-h-[44px]"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-2 flex flex-col sm:flex-row gap-3">
+                  {plannerError && (
+                    <div className="flex items-center gap-2 text-xs text-red-700 bg-red-50 border border-red-300 px-3 py-2.5 font-medium">
+                      <AlertCircle size={14} className="shrink-0" />
+                      <span>{plannerError}</span>
+                    </div>
+                  )}
+
+                  <div className="pt-1 flex flex-col sm:flex-row gap-3">
                     <button
+                      type="button"
                       onClick={() => {
                         if (startDate && endDate) {
+                          setPlannerError('');
                           setFilterActive(true);
                           const el = document.getElementById('fleet-grid');
                           if (el) el.scrollIntoView({ behavior: 'smooth' });
                         } else {
-                          alert("Please select both Departure and Return dates.");
+                          setPlannerError('Please select both a pickup and return date.');
                         }
                       }}
-                      className="flex-1 bg-oxide text-white hover:bg-stone-900 transition-colors py-3.5 px-4 rounded-none font-bold text-xs uppercase tracking-wider cursor-pointer border-2 border-stone-900 shadow-[4px_4px_0px_#1C1D1F] flex items-center justify-center gap-2 min-h-[44px]"
+                      className="flex-1 bg-oxide text-white hover:bg-oxide-dark transition-colors py-3 px-4 font-semibold text-xs cursor-pointer min-h-[44px] whitespace-nowrap"
                     >
-                      See Available Bikes
+                      Show Available Bikes
                     </button>
                     <button
+                      type="button"
                       onClick={() => {
                         if (startDate && endDate) {
                           triggerAutoSuggestRoute();
                         } else {
-                          alert("Please select dates first to generate an itinerary.");
+                          setPlannerError('Select pickup and return dates to generate a route suggestion.');
                         }
                       }}
                       disabled={suggestingItin}
-                      className="flex-1 bg-stone-900 text-stone-100 disabled:opacity-75 hover:bg-[#1C1D1F] transition-colors py-3.5 px-4 rounded-none font-bold text-xs uppercase tracking-wider cursor-pointer border-2 border-stone-900 shadow-[4px_4px_0px_#1B3C1F] flex items-center justify-center gap-2 min-h-[44px]"
+                      className="flex-1 bg-[#141516] text-white disabled:opacity-70 hover:bg-stone-800 transition-colors py-3 px-4 font-semibold text-xs cursor-pointer min-h-[44px] whitespace-nowrap"
                     >
-                      {suggestingItin ? 'AI Thinking...' : 'Suggest Route via AI'}
+                      {suggestingItin ? 'Drafting route...' : 'Suggest Route'}
                     </button>
                     <button
+                      type="button"
                       onClick={() => {
                         setStartDate('');
                         setEndDate('');
                         setFilterActive(false);
-                        const el = document.getElementById('fleet-grid');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                        setPlannerError('');
                       }}
-                      className="flex-1 bg-transparent hover:bg-stone-200 text-stone-900 border-2 border-stone-900 py-3.5 px-4 rounded-none font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors min-h-[44px]"
+                      className="bg-transparent hover:bg-stone-100 text-stone-700 border border-stone-300 py-3 px-4 font-semibold text-xs cursor-pointer transition-colors min-h-[44px] whitespace-nowrap"
                     >
-                      Clear Selection
+                      Reset
                     </button>
                   </div>
                 </div>
 
-                <div className="lg:col-span-4">
+                <div className="lg:col-span-4 flex">
                   {suggestedItin ? (
-                    <div className="bg-white border-4 border-stone-950 p-6 shadow-[6px_6px_0px_#1C1D1F]">
-                      <h4 className="text-oxide font-bold text-xs uppercase tracking-widest mb-3 flex justify-between items-center border-b border-stone-200 pb-2">
-                        <span>AI Suggested Mission</span>
-                        <button 
-                          className="text-stone-500 hover:text-stone-900 cursor-pointer text-[10px] uppercase font-bold min-h-[30px]"
-                          onClick={() => setSuggestedItin(null)}
-                        >
-                          ✕ Clear
-                        </button>
-                      </h4>
-                      <div className="bg-stone-100 p-4 border-l-4 border-stone-900">
-                        <p className="font-display uppercase text-sm font-bold mb-1 text-stone-900">{suggestedItin.title}</p>
-                        <ul className="text-xs space-y-1 font-bold text-stone-600 block">
-                          <li>• Duration: {suggestedItin.days}</li>
-                          <li>• Ideal Terrain Vehicle: {suggestedItin.suggestedVehicle}</li>
-                        </ul>
+                    <div className="bg-white border border-stone-300 p-6 w-full flex flex-col justify-between">
+                      <div>
+                        <div className="flex justify-between items-center border-b border-stone-200 pb-2.5 mb-4">
+                          <h3 className="text-oxide font-semibold text-xs uppercase tracking-wider">
+                            Suggested Itinerary
+                          </h3>
+                          <button
+                            type="button"
+                            className="text-stone-500 hover:text-stone-900 cursor-pointer text-xs font-medium"
+                            onClick={() => setSuggestedItin(null)}
+                          >
+                            Clear
+                          </button>
+                        </div>
+                        <p className="font-display uppercase text-xl font-bold mb-2 text-stone-900">
+                          {suggestedItin.title}
+                        </p>
+                        <dl className="text-xs space-y-1.5 text-stone-600">
+                          <div className="flex justify-between">
+                            <dt>Duration</dt>
+                            <dd className="font-mono text-stone-900">{suggestedItin.days}</dd>
+                          </div>
+                          <div className="flex justify-between">
+                            <dt>Recommended Bike</dt>
+                            <dd className="font-medium text-stone-900">
+                              {suggestedItin.suggestedVehicle}
+                            </dd>
+                          </div>
+                        </dl>
                       </div>
-                      <button 
-                        className="bg-stone-900 text-stone-100 hover:bg-oxide hover:text-white transition-colors border-2 border-stone-950 font-bold uppercase text-xs tracking-wider w-full py-3 mt-4 min-h-[44px] shadow-[2px_2px_0px_#1C1D1F]"
+                      <button
+                        type="button"
+                        className="bg-[#141516] text-white hover:bg-oxide transition-colors font-semibold text-xs w-full py-3 mt-5 min-h-[44px] cursor-pointer"
                         onClick={() => {
-                          const mockItin: Itinerary = {
-                             id: `TEMP-${Date.now()}`,
-                             title: suggestedItin.title || 'Custom Adventure',
-                             days: suggestedItin.days || '-',
-                             thingsToDo: suggestedItin.thingsToDo || [],
-                             suggestedVehicle: suggestedItin.suggestedVehicle || 'Himalayan 450',
-                             bestTimeToVisit: suggestedItin.bestTimeToVisit || '-',
-                             typicalWeather: suggestedItin.typicalWeather || '-',
-                             mapImageUrl: suggestedItin.mapImageUrl || HERO_IMAGE,
-                             createdAt: new Date().toISOString()
+                          const itin: Itinerary = {
+                            id: `TEMP-${Date.now()}`,
+                            title: suggestedItin.title || 'Custom Northeast Circuit',
+                            days: suggestedItin.days || '-',
+                            thingsToDo: suggestedItin.thingsToDo || [],
+                            suggestedVehicle: suggestedItin.suggestedVehicle || 'Himalayan 450',
+                            bestTimeToVisit: suggestedItin.bestTimeToVisit || '-',
+                            typicalWeather: suggestedItin.typicalWeather || '-',
+                            mapImageUrl: suggestedItin.mapImageUrl || HERO_IMAGE,
+                            createdAt: new Date().toISOString(),
                           };
-                          setSelectedItinerary(mockItin);
+                          setSelectedItinerary(itin);
                         }}
                       >
-                        View Full Intelligence Report
+                        View Route Details
                       </button>
                     </div>
                   ) : (
-                    <div className="bg-stone-900 text-stone-300 border-4 border-stone-950 p-6 shadow-[6px_6px_0px_#1C1D1F] flex flex-col justify-between h-full min-h-[220px]">
+                    <div className="bg-[#1C1E20] text-stone-200 border border-stone-800 p-6 w-full flex flex-col justify-between">
                       <div>
-                        <h4 className="text-white font-bold text-xs uppercase tracking-widest mb-2">
-                          Interactive Planner
-                        </h4>
-                        <div className="text-xs space-y-3 font-sans font-medium text-stone-400 leading-relaxed">
-                          <p>Ready to push boundaries? Use the live calendar to verify matching mechanical configurations for any scheduled operation.</p>
-                          <p>Or use our real-time AI itinerary coordinator above compiled directly for extreme roads.</p>
-                        </div>
+                        <h3 className="text-white font-semibold text-sm mb-2">
+                          Route &amp; Permit Dispatch
+                        </h3>
+                        <p className="text-xs text-stone-400 leading-relaxed mb-3">
+                          All trips start and finish at our Guwahati hub on G.S. Road. Helmets, luggage mounts, and emergency toolkits are included with every rental.
+                        </p>
+                        <p className="text-xs text-stone-400 leading-relaxed">
+                          Enter your dates to filter available motorcycles or generate a day-by-day circuit plan.
+                        </p>
                       </div>
-                      <div className="border-t border-stone-850 pt-3 mt-4 text-[9px] text-stone-400 font-mono uppercase tracking-widest">
-                        Ridehard Himalayan Fleet // Guwahati Hub
-                      </div>
+                      <p className="border-t border-stone-800 pt-3 mt-4 text-xs text-stone-400 font-mono">
+                        Guwahati Hub · Assam
+                      </p>
                     </div>
                   )}
                 </div>
@@ -679,10 +637,9 @@ export default function App() {
             }}
           />
 
-          {/* Core modules components integration */}
-          <ItinerariesList 
-            itineraries={itineraries} 
-            onSelectItinerary={(itin) => setSelectedItinerary(itin)} 
+          <ItinerariesList
+            itineraries={itineraries}
+            onSelectItinerary={(itin) => setSelectedItinerary(itin)}
           />
 
           <StatsArmor />
@@ -691,12 +648,8 @@ export default function App() {
 
           <InstagramGrid />
 
-          <SurvivorLogs
-            logs={logs}
-            onSubmitLog={handleAddRiderLog}
-          />
+          <SurvivorLogs logs={logs} onSubmitLog={handleAddRiderLog} />
 
-          {/* Frictionless Guest Booking interface */}
           {selectedVehicle && (
             <BookingForm
               vehicle={selectedVehicle}
@@ -705,53 +658,45 @@ export default function App() {
             />
           )}
 
-          {/* Render selected itinerary overlay */}
           {selectedItinerary && (
-            <ItineraryView 
-              itinerary={selectedItinerary} 
-              onClose={() => setSelectedItinerary(null)} 
+            <ItineraryView
+              itinerary={selectedItinerary}
+              onClose={() => setSelectedItinerary(null)}
               onBookNow={() => {
                 setSelectedItinerary(null);
-                const el = document.getElementById('tour-hero-header');
+                const el = document.getElementById('plan-touring-window');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
             />
           )}
 
           {isVerifyOpen && (
-            <VerifyBookingModal
-              bookings={bookings}
-              onClose={() => setIsVerifyOpen(false)}
-            />
+            <VerifyBookingModal bookings={bookings} onClose={() => setIsVerifyOpen(false)} />
           )}
-
         </main>
       )}
 
-      {/* Heavy Footer Section */}
-      <footer className="bg-[#1C1D1F] text-[#E2DFD9] font-mono text-center border-t-4 border-[#1C1D1F] py-12 px-4 md:px-8 mt-auto text-xs space-y-4">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 border-b border-gray-800 pb-8 text-left">
+      {/* Quiet Editorial Footer */}
+      <footer className="bg-[#141516] text-stone-300 border-t border-stone-800 py-12 px-4 sm:px-6 lg:px-8 mt-auto text-xs">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-stone-800 pb-8">
           <div>
-            <h5 className="font-bold text-[#1B3C1F] text-base font-display mb-1 uppercase tracking-tight">RIDEHARD ADVENTURE HQ</h5>
-            <p className="text-gray-500 text-[11px] leading-relaxed max-w-sm">
-              Established 2026. Custom motorcycle rentals, route planning, and guided adventure tours. Servicing Guwahati logistics, Ziro outpost, Sela Pass, and Tawang travel circuits.
+            <p className="font-bold text-white text-xl font-display uppercase tracking-tight mb-1">
+              RideHard
+            </p>
+            <p className="text-stone-400 leading-relaxed max-w-md">
+              Motorcycle rentals and overland expedition support across Assam, Meghalaya, and Arunachal Pradesh. G.S. Road, Guwahati 781005.
             </p>
           </div>
-          <div className="text-left md:text-right font-mono text-[10px] text-gray-400 space-y-1.5">
-            <p className="flex items-center gap-1.5 justify-end">
-              <span className="bg-[#1B3C1F] text-black font-bold px-1 text-[9px]">TEL</span> +91 990 0011 223 (Guwahati Support Desk)
-            </p>
-            <p className="flex items-center gap-1.5 justify-end">
-              <span className="bg-[#1B3C1F] text-black font-bold px-1 text-[9px]">EMAIL</span> info@ridehard.in
-            </p>
+          <div className="font-mono text-xs text-stone-300 space-y-1.5 md:text-right tabular-nums">
+            <p>+91 990 0011 223</p>
+            <p>info@ridehard.in</p>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-gray-500 text-[10px] pt-4">
-          <p>© 2026 RIDEHARD TOURS & RENTALS. ALL BOOKINGS SUBJECT TO VALID DRIVER LICENSES & LOCAL BORDER PERMITS.</p>
-          <p className="text-[#1B3C1F] font-bold">TERRAIN BRUTALISM // 100% CODE-FREE ENGINE ENGAGED</p>
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-stone-500 text-xs pt-6">
+          <p>© 2026 RideHard Tours &amp; Rentals.</p>
+          <p>Valid driver&apos;s license and regional border permits required for all riders.</p>
         </div>
       </footer>
-
     </div>
   );
 }
